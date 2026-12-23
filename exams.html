@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><script>if(window.top!==window.self){window.stop();document.documentElement.innerHTML='';throw new Error('framed')}</script><script>window.google={script:{run:{withSuccessHandler:ok=>({withFailureHandler:no=>({api:(name,token,body)=>{fetch("https://script.google.com/macros/s/AKfycbzypZY7oqW_smxdRHzf7bWhgMhFmXo6nwJCeI2epMZ0OmizGWZwDweqcMC8Qg2DoIg4/exec",{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name,token,body})}).then(r=>r.json()).then(ok,no)}})})}}};</script><style>@font-face{font-family:"Bricolage Grotesque";font-weight:600 700;font-display:swap;src:url(bricolage.woff2) format("woff2")}</style><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><script>if(window.top!==window.self){window.stop();document.documentElement.innerHTML='';throw new Error('framed')}</script><script>window.google={script:{run:{withSuccessHandler:ok=>({withFailureHandler:no=>({api:(name,token,body)=>{fetch("https://script.google.com/macros/s/AKfycbzypZY7oqW_smxdRHzf7bWhgMhFmXo6nwJCeI2epMZ0OmizGWZwDweqcMC8Qg2DoIg4/exec",{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name,token,body})}).then(r=>r.json()).then(ok,no)}})})}}};</script><style>@font-face{font-family:"Bricolage Grotesque";font-weight:600 700;font-display:swap;src:url(bricolage.woff2) format("woff2")}</style><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Exam Dashboard</title>
 <style>
 :root{accent-color:#0a6f6b;--brand:#0a6f6b;--brand-d:#085955;--brand-l:#e4efec;--dot:#0e8a86;--ok:#1b7f3b;--ok-l:#e5f5ea;--bad:#a4161a;--bad-l:#fde8e8;--warn:#8a5300;--warn-l:#fff4dc;--ink:#1f2e2d;--mut:#5e6b68;--line:#e4e0d5;--bg:#faf7f1;--soft:#efece3;--r:14px;--nav:#e4efec;--display:"Bricolage Grotesque",system-ui,"Segoe UI",Roboto,Arial,sans-serif}
@@ -430,7 +430,7 @@ const $=s=>document.querySelector(s),M=$('#m');
 // views pass null for absent sections; the browser would print them as the text "null"
 M.replaceChildren=(...k)=>Element.prototype.replaceChildren.call(M,...k.filter(x=>x!=null&&x!==false));
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(v==null||v===false)continue;if(n==='class')e.className=v;else if(n==='style')e.style.cssText=v;else if(n in e)e[n]=v;else e.setAttribute(n,v===true?'':v)}e.append(...k.flat().filter(x=>x!=null&&x!==false));return e};
-let TOKEN='',ME=null,PREFILL=null,SUBJ='';/* SUBJ = the subject whose exams are listed */
+let TOKEN='',ME=null,PREFILL=null,EARLY=null,SUBJ='';/* SUBJ = the subject whose exams are listed */
 let RECORDS='./';/* address of the class records; only the teacher site has them, so it fills this in */
 try{TOKEN=sessionStorage.getItem('oec_t')||''}catch(_){}
 /* every server call goes through one function; a 401 sends the teacher back to the login screen */
@@ -466,8 +466,7 @@ const linkRow=(label,link)=>h('div',{class:'copy'},h('input',{type:'text',readOn
 function logout(msg){TOKEN='';ME=null;try{sessionStorage.removeItem('oec_t')}catch(_){}login(msg||'')}
 async function login(msg=''){
  document.body.classList.add('out');$('#nav').replaceChildren();$('#foot').replaceChildren();
- let first=false;try{first=(await api('status')).firstRun}catch(x){msg=msg||x.message}
- let mode=first?'up':'in';
+ let first=false,mode='in';
  const draw=()=>{
   const up=mode==='up',u=h('input',{type:'text',autocomplete:'username',required:true,maxLength:30}),p=h('input',{type:'password',autocomplete:up?'new-password':'current-password',required:true}),
    nm=h('input',{type:'text',maxLength:60,required:up,autocomplete:'name'}),inv=h('input',{type:'text',autocomplete:'off'}),
@@ -481,8 +480,11 @@ async function login(msg=''){
    up?fld('Your name',nm):null,fld('Username',u,up?'3-30 letters, numbers, dot, dash or underscore.':null),fld('Password',p,up?'At least 8 characters.':null),
    up&&!first?fld('Invite code',inv,'Ask the administrator for it.'):null,
    h('p',{},btn),e));u.focus()};
- draw()}
+ draw(); // at once; only a system without any teacher asks for something else
+ try{first=(await api('status')).firstRun}catch(_){} // logging in says what is wrong
+ if(first&&!TOKEN){mode='up';draw()}}
 async function start(){
+ if(/^(#\/exams)?$/.test(location.hash)){EARLY=api('exams');EARLY.catch(()=>{})} // both at once: each call takes seconds
  try{ME=await api('me')}catch(x){return login(x.message)}
  document.body.classList.remove('out');
  $('#nav').replaceChildren(...[['exams','Exams'],['builder','Builder'],['account','Account'],...(ME.role==='admin'?[['admin','Admin']]:[])].map(([v,l])=>h('a',{class:'n','data-v':v,href:'#/'+v},l)));
@@ -493,11 +495,13 @@ async function start(){
 const subjSel=(subs,on)=>{const s=h('select',{'aria-label':'Filter by subject',onchange:()=>{SUBJ=s.value;on()}},h('option',{value:''},'All subjects'),...subs.map(v=>h('option',{value:v,selected:v===SUBJ},v)));return s};
 /* ---------- exams ---------- */
 const BADGE={open:'Open',closed:'Closed',scheduled:'Scheduled',ended:'Ended'};
-async function exams(){
- const all=await api('exams'),subs=await api('subjects'),list=all.filter(x=>!SUBJ||x.subject===SUBJ);
+/* loaded = the list as it is on screen, when only the filter changed */
+async function exams(loaded){
+ const early=EARLY;EARLY=null;
+ const all=Array.isArray(loaded)?loaded:await(early||api('exams')),subs=[...new Set(all.map(x=>x.subject).filter(Boolean))].sort(),list=all.filter(x=>!SUBJ||x.subject===SUBJ);
  M.replaceChildren(head('Exams','Create an exam, share its link, then mark and review results here.',h('a',{class:'btn',href:'#/new'},'+ New exam')),
   h('div',{class:'card share'},h('div',{},h('b',{},'Your class link'),h('p',{class:'mut'},'Students who open it see your open exams. Each exam below also has its own link.')),linkRow('Class link',classLink())),
-  subs.length?h('div',{class:'bar'},subjSel(subs,exams),h('p',{class:'mut'},`Showing ${list.length} of ${all.length}`)):null,
+  subs.length?h('div',{class:'bar'},subjSel(subs,()=>exams(all)),h('p',{class:'mut'},`Showing ${list.length} of ${all.length}`)):null,
   list.length?h('div',{class:'grid'},...list.map(x=>h('div',{class:'card ex'},
     h('div',{style:'display:flex;justify-content:space-between;gap:.6rem;align-items:flex-start'},h('div',{},h('h3',{},x.title),x.school?h('div',{class:'mut'},x.school):null),h('span',{class:'badge b-'+x.state},BADGE[x.state])),
     h('div',{class:'chips'},...x.classes.map(c=>h('span',{class:'chip'},c)),h('span',{class:'chip'},x.minutes+' min'),h('span',{class:'chip'},x.items+' items'),x.code?h('span',{class:'chip'},'Code: '+x.code):null,
@@ -567,8 +571,8 @@ function destBox(classes,dest){
 /*/dest*/
 /* one form for both pages: no id = New exam, an id = Edit exam */
 async function newExam(id){
- const g=id?await api('exam_get',{id}):null;
- const box=destBox((await api('g_classes')).filter(c=>c.state==='official'),g&&g.dest),moved=h('p',{class:'mut',hidden:true},'Scores that were saved before stay where they are.');
+ const [g,classes]=await Promise.all([id?api('exam_get',{id}):null,api('g_classes')]);
+ const box=destBox(classes.filter(c=>c.state==='official'),g&&g.dest),moved=h('p',{class:'mut',hidden:true},'Scores that were saved before stay where they are.');
  if(g&&g.dest)box.el.onchange=()=>{moved.hidden=false};
  const fld=(l,el,hint)=>h('label',{class:'fld'},h('span',{},l),el,hint?h('small',{class:'mut'},hint):null);
  const tick=(el,label,hint)=>h('label',{class:'tick'},el,h('span',{},h('b',{},label),hint?h('small',{class:'mut',style:'display:block'},hint):null));
