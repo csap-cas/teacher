@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><script>if(window.top!==window.self){window.stop();document.documentElement.innerHTML='';throw new Error('framed')}</script><script>window.google={script:{run:{withSuccessHandler:ok=>({withFailureHandler:no=>({api:(name,token,body)=>{fetch("https://script.google.com/macros/s/AKfycbzypZY7oqW_smxdRHzf7bWhgMhFmXo6nwJCeI2epMZ0OmizGWZwDweqcMC8Qg2DoIg4/exec",{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name,token,body})}).then(r=>r.json()).then(ok,no)}})})}}};</script><style>@font-face{font-family:"Bricolage Grotesque";font-weight:600 700;font-display:swap;src:url(bricolage.woff2) format("woff2")}</style><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam Dashboard</title>
+<style>
+:root{accent-color:#0a6f6b;--brand:#0a6f6b;--brand-d:#085955;--brand-l:#e4efec;--dot:#0e8a86;--ok:#1b7f3b;--ok-l:#e5f5ea;--bad:#a4161a;--bad-l:#fde8e8;--warn:#8a5300;--warn-l:#fff4dc;--ink:#1f2e2d;--mut:#5e6b68;--line:#e4e0d5;--bg:#faf7f1;--soft:#efece3;--r:14px;--nav:#e4efec;--display:"Bricolage Grotesque",system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+body.out .app{grid-template-columns:1fr}body.out .side{display:none}
+.side{background:var(--nav);color:#244b46;border-right:1px solid #d1e2dd;padding:1.2rem .9rem;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:.3rem}
+.brand{position:relative;font:700 1.2rem/1.2 var(--display);letter-spacing:-.02em;color:var(--ink);padding:.2rem .6rem 1rem 2.2rem}.brand:before{content:"";position:absolute;left:.75rem;top:.5rem;width:14px;height:14px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 3px #b5d8d4}.brand small{display:block;font:400 .8rem/1.4 system-ui,"Segoe UI",sans-serif;letter-spacing:0;color:#55706a}
+.side a.n{display:flex;gap:.6rem;align-items:center;color:#244b46;text-decoration:none;padding:.55rem .75rem;border-radius:8px;font-weight:500}.side a.n:before{content:"";flex:none;width:11px;height:11px;border-radius:50%;border:1.5px solid #55706a}
+.side a.n:hover{background:#d5e8e5}.side a.n.on{background:#c2e0dc;color:var(--ink);font-weight:600}.side a.n.on:before{background:var(--dot);border-color:var(--dot);box-shadow:0 0 0 3px #9ccfca}
+.side .foot{margin-top:auto;font-size:.82rem;padding:.6rem;word-break:break-word}.side .foot b{display:block;font-size:.95rem}
+.side .foot button{margin-top:.5rem;min-height:34px;background:#fff;border-color:#d1e2dd;color:#244b46;width:100%}.side .foot button:hover:not(:disabled){background:#fff;border-color:var(--brand)}
+main{padding:1.4rem 1.6rem 3rem;max-width:1180px;width:100%}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin:0 0 1rem}h1,h2,h3{font-family:var(--display);letter-spacing:-.01em}.ph h1{display:table;margin:0;padding-bottom:.4rem;border-bottom:2px solid var(--dot);font-size:1.8rem;line-height:1.1}
+.ph .sub{color:var(--mut);margin:.6rem 0 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:1.1rem 1.3rem;margin:0 0 1rem}
+.card h2{margin:0 0 .6rem;font-size:1.1rem}
+.mut{color:var(--mut)}.mono{font-family:Consolas,ui-monospace,monospace;font-size:.88rem}
+.btn,button{font:inherit;font-weight:600;cursor:pointer;min-height:42px;padding:.5rem 1.1rem;border-radius:8px;border:1px solid var(--brand);background:var(--brand);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:.4rem}
+.btn:hover,button:hover:not(:disabled){background:var(--brand-d);border-color:var(--brand-d)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn.g,button.g{background:#fff;color:var(--ink);border-color:var(--line)}.btn.g:hover,button.g:hover:not(:disabled){background:#fff;border-color:var(--ink)}
+button.d{background:#fff;color:var(--bad);border-color:#e3a5a7}button.d:hover:not(:disabled){background:var(--bad-l);border-color:var(--bad)}
+button.dd{background:var(--bad);border-color:var(--bad)}button.dd:hover:not(:disabled){background:#7d1013;border-color:#7d1013}
+.sm{min-height:34px;padding:.2rem .8rem;font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1rem}
+.ex{display:flex;flex-direction:column;gap:.6rem;margin:0}.ex h3{margin:0;font-size:1.15rem;line-height:1.25}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}.chip{background:var(--soft);border-radius:99px;padding:.1rem .65rem;font-size:.82rem;color:var(--mut);font-weight:600}
+.badge{display:inline-block;border-radius:99px;padding:.1rem .7rem;font-size:.8rem;font-weight:700;white-space:nowrap}
+.b-open,.b-ok{background:var(--ok-l);color:var(--ok)}.b-closed,.b-ended,.b-mut{background:var(--soft);color:var(--mut)}.b-scheduled,.b-warn{background:var(--warn-l);color:var(--warn)}.b-bad{background:var(--bad-l);color:var(--bad)}
+.stats{display:flex;gap:1.2rem}.stats div{font-size:.8rem;color:var(--mut)}.stats b{display:block;font-size:1.35rem;color:var(--ink);line-height:1.1}
+.acts{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:auto}
+.share{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}.share p{margin:.1rem 0 0;font-size:.9rem}
+.copy{display:flex;gap:.4rem;flex:1;min-width:260px;max-width:460px}.copy input{flex:1}
+input[type=text],input[type=password],input[type=number],input[type=datetime-local],textarea,select{width:100%;font:inherit;padding:.6rem .7rem;border:1px solid #87928e;border-radius:8px;background:#fff;color:inherit}
+input:focus,textarea:focus,select:focus{border-color:var(--brand);outline:3px solid #b5d8d4;outline-offset:0}
+.fld{display:block}.fld>span{display:block;font-weight:600;font-size:.9rem;margin-bottom:.25rem}.fld small{display:block;margin-top:.2rem;font-size:.8rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.9rem}
+.tick{display:flex;gap:.6rem;align-items:flex-start;padding:.5rem 0}.tick input{width:1.3rem;height:1.3rem;margin-top:.15rem;flex:none}
+.val{margin-top:.6rem;padding:.7rem .9rem;border-radius:10px;font-size:.92rem}.val.ok{background:var(--ok-l);color:var(--ok)}.val.bad{background:var(--bad-l);color:var(--bad);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.8rem;margin-bottom:1rem}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:.8rem 1rem}.kpi b{display:block;font-size:1.7rem;line-height:1.15}.kpi span{color:var(--mut);font-size:.85rem}.kpi.hot{background:var(--warn-l);border-color:#e6c36a}
+.bar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:.8rem}.bar input[type=text],.bar select{width:auto;min-width:170px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:var(--soft);font-weight:600}
+tbody tr:hover{background:#f7f5ef}tr:last-child td{border-bottom:0}td small{display:block;color:var(--mut)}
+.pbar{height:10px;background:var(--soft);border-radius:5px;overflow:hidden;min-width:110px}.pbar i{display:block;height:100%;background:var(--brand)}.pbar i.low{background:var(--bad)}
+.ia{display:grid;grid-template-columns:minmax(0,1fr) 190px 48px;gap:.8rem;align-items:center;padding:.45rem 0;border-bottom:1px solid var(--line)}.ia:last-child{border:0}
+.item{border-left:6px solid var(--line)}.item.full{border-left-color:var(--ok)}.item.part{border-left-color:#d99a00}.item.zero{border-left-color:var(--bad)}.item.need{border-left-color:#f5a300;background:#fffaf0}
+.item h3{margin:0 0 .6rem;font-size:1.05rem}.two{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.box{background:var(--bg);border-radius:10px;padding:.6rem .8rem;min-height:3rem;white-space:pre-wrap;overflow-wrap:anywhere}.box small{display:block;font-weight:700;color:var(--mut);text-transform:uppercase;font-size:.72rem;margin-bottom:.15rem;letter-spacing:.04em}
+.mark{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.7rem}.mark input{width:90px}
+.stick{position:sticky;top:0;z-index:5;background:var(--bg);padding:.4rem 0 .6rem}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--mut)}.empty h2{color:var(--ink)}
+.login{max-width:400px;margin:10vh auto}
+.tabs{display:flex;gap:.4rem;margin-bottom:1rem}.tabs button{flex:1}
+#toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:.5rem;align-items:center}
+#toast p{margin:0;background:var(--ink);color:#fff;padding:.65rem 1.1rem;border-radius:99px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.3)}#toast p.bad{background:var(--bad)}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(15,20,26,.6);display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal>div{background:#fff;border-radius:var(--r);padding:1.3rem 1.5rem;max-width:30rem;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.35)}.modal p{margin:0 0 1rem;font-size:1.05rem}.modal .bar{justify-content:flex-end;margin:0}
+details.g{margin-top:.8rem}details.g summary{cursor:pointer;font-weight:600;color:var(--brand)}
+details.g table{margin-top:.5rem;font-size:.9rem}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:.6rem}.side{border-right:0;border-bottom:1px solid #d1e2dd}.brand{padding:0 .6rem 0 1.9rem}.brand:before{left:.3rem;top:.3rem}.side .foot{margin:0 0 0 auto;padding:0}main{padding:1rem}.two{grid-template-columns:1fr}.ia{grid-template-columns:1fr}}
+.pv{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:1rem;background:#fff;margin-top:.8rem}.pv h1,.pv h2{text-align:center;margin:.2rem}.pv table{border-collapse:collapse;width:100%}.pv td,.pv th{border:1px solid #444;padding:4px}.sig{white-space:pre-line;margin-top:2rem}
+#printzone{display:none}#printzone h1,#printzone h2{text-align:center}#printzone table{border-collapse:collapse;width:100%}#printzone td,#printzone th{border:1px solid #000;padding:4px}
+@media print{.app,#toast,.modal{display:none!important}#printzone{display:block}#printzone .page{page-break-after:always}body{background:#fff;color:#000}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body class="out">
+<div class="app">
+ <nav class="side" aria-label="Main"><div class="brand">Online Exam<small>Teacher dashboard</small></div>
+  <div id="nav" style="display:contents"></div>
+  <div class="foot" id="foot"></div></nav>
+ <main id="m"></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="printzone"></div>
+<script>
+/* ===== Exam Builder: ported from the Teacher Workflow App. Pulled into Teacher.html by the include() helper in Code.gs.
+   Uses helpers defined in Teacher.html: h, M, api, toast, head, ask, ME, PREFILL. ===== */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BL=['Remember','Understand','Apply','Analyze','Evaluate','Create'],DF=['Easy','Medium','Hard'];
+const TYPES=[['mcq','Multiple choice'],['bank','Word bank (shared list of up to 10 choices)'],['tf','True / False'],['msq','Multi-select (all that apply)'],['short','Short answer'],['enum','Enumeration (several answers)'],['numeric','Numeric (with tolerance)'],['match','Matching pairs'],['essay','Essay (marked by hand)']];
+const ONLINE_HEAD=['question','type','A','B','C','D','E','answer','points','topic','outcome','bloom','difficulty','F','G','H','I','J','passage'];
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function shuf(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const csvq=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+function parseCSVb(t){const r=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()))r.push(row);row=[]}else f+=c}row.push(f);if(row.some(x=>x.trim()))r.push(row);return r}
+const newItem=()=>({q:'',t:'mcq',o:['','','','','','','','','','',''].slice(0,10),a:'A',p:1,topic:'',out:'',bl:'Remember',df:'Medium',inc:true});
+let S={items:[],wb:[],exam:{title:'',instr:'Read each item carefully. Choose the letter of the best answer.',sets:2},settings:{school:'',teacher:'',sig:''},last:null};
+let bLoaded=false,tmp={},OPEN=new Set(),saveT;
+const docHead=t=>`<h1>${esc(S.settings.school||'School')}</h1><h2>${esc(t)}</h2>`;
+const foot=()=>S.settings.sig||S.settings.teacher?`<div class="sig">Prepared by:\n${esc(S.settings.teacher)}\n${esc(S.settings.sig)}</div>`:'';
+
+/* Word formatting worth keeping on an essay: underline, bold, italic -> <u> <b> <i>. FMT maps a plain line to its formatted twin. */
+let FLINES=[],FRUNS=[];const FMT=new Map(),nk=s=>String(s).replace(/<\/?[ubi]>/gi,'').replace(/\s+/g,' ').trim();
+function fmtXml(x){
+ const dec=t=>t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+ return x.split('</w:p>').map(par=>{
+  const out=(par.match(/<w:r\b[\s\S]*?<\/w:r>/g)||[]).map(run=>{
+   const rp=(run.match(/<w:rPr>[\s\S]*?<\/w:rPr>/)||[''])[0],on=(tag,off)=>new RegExp('<w:'+tag+'\\b(?![^>]*w:val="(?:'+off+')")[^>]*/?>').test(rp);
+   let t=run.replace(/<w:rPr>[\s\S]*?<\/w:rPr>/,'').replace(/<w:(?:br|cr)\b[^>]*\/>/g,'\n').replace(/<w:tab\b[^>]*\/>/g,' ').replace(/<[^>]+>/g,'');
+   t=dec(t);if(!t)return'';
+   if(on('u','none'))t='<u>'+t+'</u>';if(on('b','0|false'))t='<b>'+t+'</b>';if(on('i','0|false'))t='<i>'+t+'</i>';return t}).join('');
+  return out.replace(/<\/u><u>/g,'').replace(/<\/b><b>/g,'').replace(/<\/i><i>/g,'')});
+}
+/* Answer-key style Word files: "Paragraph N" blocks whose underlined parts are labelled "-Title", "-topic sentence", ... become
+   one short item per underlined part (the paragraph is the shared passage, underlines kept); paragraphs followed by
+   "Topic Sentence: / Main Idea: / Title: / Misfit Sentence:" lines become one essay each with that key as the model answer.
+   Works on the run-level underline data (Word splits one underline into many runs). Returns {msg} or null when the file is
+   not laid out that way (the normal import then runs). */
+const PLAIN=s=>String(s).replace(/<\/?[ubi]>/gi,'').replace(/\s+/g,' ').trim();
+const ANN=/-\s*(title|topic sentence|misfit sentence|main idea|concluding sentence|supporting (?:sentence|detail)s?|thesis statement)/gi;
+/* one paragraph's runs [{t,u}] -> {html with only <u> kept, segs:[{lab,no}]}: each "-label" annotation is removed and the text it follows is the labelled part */
+function annotate(r){
+ let P='';const ul=[];r.forEach(x=>{for(let k=0;k<x.t.length;k++){P+=x.t[k];ul.push(x.u)}});
+ const cut=ul.map(()=>false),segs=[];let m;ANN.lastIndex=0;
+ while((m=ANN.exec(P))){
+  let j=m.index-1;while(j>=0&&/\s/.test(P[j]))j--;
+  if(j<0||!ul[j])continue;
+  let i=j;while(i>0&&ul[i-1]&&!cut[i-1])i--;
+  for(let k=m.index;k<m.index+m[0].length;k++)cut[k]=true;
+  const mm=/^\((\d)\)/.exec(P.slice(i,j+1))||/\((\d)\)\s*$/.exec(P.slice(0,i));
+  segs.push({lab:m[1],no:mm?mm[1]:null})}
+ let out='',open=false;
+ for(let k=0;k<P.length;k++){if(cut[k])continue;
+  if(ul[k]&&!open){out+='<u>';open=true}else if(!ul[k]&&open){out+='</u>';open=false}
+  out+=P[k]}
+ if(open)out+='</u>';
+ out=out.replace(/<u>(\s+)<\/u>/g,'$1').replace(/<u>(\s*\(\d\)\s*)/g,'$1<u>').replace(/<u>\s*<\/u>/g,'').replace(/ {2,}/g,' ').trim();
+ return{html:out,segs}}
+function passageExam(lines,runs){
+ const HD=/^test\s+(?:no\.?\s*)?(?:\d+|[ivx]+)\b\s*[.:]?\s*(.*)$/i,PH=/^paragraph\s+\d+\s*:?$/i,KEY=/^(topic sentence|main idea|title|misfit sentence)\s*:\s*(.*)$/i;
+ const L=(lines||[]).map((s,i)=>({s,r:(runs||[])[i]||[]})).filter(x=>PLAIN(x.s)),tests=[];let cur=null;
+ L.forEach(x=>{const p=PLAIN(x.s);
+  if(HD.test(p)&&p.length<80){cur={title:p,dir:'',lines:[]};tests.push(cur);return}
+  if(!cur)return;
+  if(/^directions?\s*:/i.test(p)&&!cur.dir){cur.dir=p;return}
+  cur.lines.push(x)});
+ const items=[],skipped=[];let nTests=0;
+ const mk=(t,q,ps,type,a,p,bl)=>({q,ps,t:type,o:Array(10).fill(''),a,p,topic:PLAIN(t.title),out:'',bl,df:'Medium',inc:true});
+ tests.forEach(t=>{
+  const dir=t.dir.split(/(?<=\.)\s+/).filter(x=>!/answer sheets?/i.test(x)).join(' '),pm=/\((\d+(?:\.\d+)?)\s*points?/i.exec(t.dir);
+  const pre='<b>'+PLAIN(t.title)+'</b>\n'+(dir?'<i>'+dir+'</i>\n':'')+'\n',before=items.length;
+  const paras=[];let pc=null;
+  t.lines.forEach(x=>{if(PH.test(PLAIN(x.s))){pc={n:PLAIN(x.s).replace(/\s*:$/,''),lines:[]};paras.push(pc)}else if(pc)pc.lines.push(x)});
+  if(paras.length){
+   paras.forEach(pp=>{const segs=[],body=pp.lines.map(x=>{const a=annotate(x.r);segs.push(...a.segs);return a.html}).filter(Boolean);
+    if(!segs.length)return;
+    const ps=pre+'<b>'+pp.n+'</b>\n'+body.join('\n');
+    segs.forEach((g,k)=>{const l=g.lab.toLowerCase(),ans=/topic/.test(l)?'Topic sentence | Topic':/misfit/.test(l)?'Misfit sentence | Misfit':g.lab.replace(/^./,c=>c.toUpperCase());
+     items.push(mk(t,pp.n+': Identify the term for the underlined '+(g.no?'part marked ('+g.no+')':k==0?'heading':'part that has no number')+'.',ps,'short',ans,1,'Understand'))})});
+  }else{
+   let pend=[],ks=[],wn=0;
+   const flush=()=>{if(ks.length&&pend.length){const oth=ks.filter(k=>!/title/i.test(k.l)).map(k=>k.l.toLowerCase()),title=ks.some(k=>/title/i.test(k.l));
+     items.push(mk(t,'Paragraph '+(++wn)+': Write the '+oth.join(', ').replace(/, ([^,]*)$/,' and $1')+(title?', then create your own title':'')+'.',pre+pend.map(PLAIN).join('\n'),'essay',ks.map(k=>k.l+': '+k.v).join(' • '),pm?+pm[1]:5,'Analyze'))}pend=[];ks=[]};
+   t.lines.forEach(x=>{const m=KEY.exec(PLAIN(x.s));if(m){ks.push({l:m[1].replace(/\b\w/g,c=>c.toUpperCase()),v:m[2].replace(/^\d+\.\s*/,'')});return}if(ks.length)flush();pend.push(x.s)});flush();
+  }
+  if(items.length>before)nTests++;else skipped.push(PLAIN(t.title));
+ });
+ if(!items.length)return null;
+ const have=new Set(S.items.map(x=>normQ(x.q)+'|'+normQ(x.ps||''))),add=items.filter(x=>{const k=normQ(x.q)+'|'+normQ(x.ps);if(have.has(k))return false;have.add(k);return true});
+ S.items.push(...add);bSave();
+ return{msg:'Imported '+add.length+' item(s) from '+nTests+' test(s) with shared passages; underlines kept. Check each answer and the points.'+(skipped.length?' These sections had no passages and were skipped: '+skipped.join(', ')+'. Import them separately.':'')}}
+/* run-level view of the same paragraphs: [{t:text,u:underlined}] per paragraph */
+function fmtRuns(x){
+ const dec=t=>t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+ return x.split('</w:p>').map(par=>(par.match(/<w:r\b[\s\S]*?<\/w:r>/g)||[]).map(run=>{
+  const rp=(run.match(/<w:rPr>[\s\S]*?<\/w:rPr>/)||[''])[0],u=/<w:u\b(?![^>]*w:val="none")[^>]*\/?>/.test(rp);
+  return{t:dec(run.replace(/<w:rPr>[\s\S]*?<\/w:rPr>/,'').replace(/<w:(?:br|cr)\b[^>]*\/>/g,'\n').replace(/<w:tab\b[^>]*\/>/g,' ').replace(/<[^>]+>/g,'')),u}}).filter(r=>r.t))}
+/* Word auto-numbered lists keep no "1."/"A." in the text: write them back (level 0 = 1. 2. 3., deeper levels = A. B. C. restarting at each question).
+   shortcut: ignores numbering.xml, so a deeper bullet or roman level also reads as A. B.; revisit if such a file appears. */
+function xmlText(x){const cnt={},ltr={};
+ x=x.split('</w:p>').map(par=>{
+  const nm=par.match(/<w:numPr>[\s\S]*?<\/w:numPr>/);if(!nm)return par;
+  const id=(nm[0].match(/<w:numId w:val="(\d+)"/)||[])[1],lv=+((nm[0].match(/<w:ilvl w:val="(\d+)"/)||[])[1]||0);
+  if(!id||id=='0'||/^\s*(\d+|[A-J])[.)]\s/.test(par.replace(/<[^>]+>/g,'')))return par;
+  if(lv==0){cnt[id]=(cnt[id]||0)+1;ltr[id]=0;return cnt[id]+'. '+par}
+  ltr[id]=(ltr[id]||0)+1;return String.fromCharCode(64+ltr[id])+'. '+par}).join('</w:p>');
+ return x.replace(/<\/w:p>/g,'\n').replace(/<w:(?:br|cr)\b[^>]*\/>/g,'\n').replace(/<w:tab\b[^>]*\/>/g,'\t').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&')}
+async function docxText(file){
+ const b=new Uint8Array(await file.arrayBuffer()),dv=new DataView(b.buffer);let e=b.length-22;
+ while(e>=0&&dv.getUint32(e,true)!=0x06054b50)e--;if(e<0)throw new Error('not a zip');
+ let n=dv.getUint16(e+10,true),p=dv.getUint32(e+16,true);
+ for(;n>0;n--){
+  const meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+  if(new TextDecoder().decode(b.subarray(p+46,p+46+nl))=='word/document.xml'){
+   const s=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),d=b.subarray(s,s+cs);
+   const raw=meth==0?d:new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+   const xml=new TextDecoder().decode(raw);FMT.clear();FLINES=fmtXml(xml);FRUNS=fmtRuns(xml);
+   FLINES.forEach(l=>{if(/<[ubi]>/.test(l))FMT.set(nk(l),l)});
+   return xmlText(xml)}
+  p+=46+nl+xl+cl}
+ throw new Error('no document.xml');
+}
+/* "A. xB. yC. z" (one line, no spaces) or one option per line -> option texts, letters in sequence from c0 */
+function extractOpts(s,c0){
+ const at=[];let from=0;
+ for(let c=c0.charCodeAt(0);;c++){const m=new RegExp(String.fromCharCode(c)+'[.)]\\s*').exec(s.slice(from));if(!m||(!at.length&&m.index))break;at.push([from+m.index,from+m.index+m[0].length]);from=at[at.length-1][1]}
+ return at.map((a,k)=>s.slice(a[1],k+1<at.length?at[k+1][0]:s.length).trim());
+}
+/* Two-column option layout: each Word paragraph holds a left option then a right option, split by a tab or a run of spaces,
+   the right one usually carrying its own letter (e.g. "Dividing labor<tab>C. Stimulating problem-solving"). A run of >=2 such
+   rows is one option grid: flatten it to sequential A,B,C,D lines (whole left column first, then the right) so the normal
+   lettered-option parser reads it. shortcut: a lone matching line is left as prose to avoid mistaking a sentence for columns,
+   so a 2-choice item laid out on one row is not split; revisit if that ever appears. */
+function expandTwoCol(lines){
+ const COL=/^(.*?\S)(?:\t+| {2,})([A-J][.)]\s*\S.*)$/,strip=s=>String(s).replace(/^\s*[A-J][.)]\s*/,'').trim();
+ const out=[];let i=0;
+ while(i<lines.length){
+  const blk=[];let j=i;
+  while(j<lines.length){const m=COL.exec(lines[j]);if(!m)break;blk.push([strip(m[1]),strip(m[2])]);j++}
+  if(blk.length>=2){blk.map(b=>b[0]).concat(blk.map(b=>b[1])).forEach((o,k)=>out.push(String.fromCharCode(65+k)+'. '+o));i=j}
+  else{out.push(lines[i]);i++}
+ }
+ return out;
+}
+/* text -> bank items. Understands: "Test No. N" sections with a shared lettered option list and items ending in their answer letter;
+   numbered questions with A. B. C. options and an optional "Answer: B" line; and header sections with no items (kept whole as one essay). */
+function examFromText(text){
+ const HDR=/^(test|part)\s*(no\.?|number)?\s*(\d+|[ivx]+)\b/i,secs=[{title:'',hdr:false,lines:[]}],items=[],notes=[],banks=[];
+ /* An "Answer Key" header near the end (Word: last page) holds the key for every part: "1. B" lines or a table read as a bare number then its answer. */
+ const GK={},allLines=expandTwoCol(String(text).replace(/\r/g,'').split('\n')).map(s=>s.replace(/ /g,' ').replace(/\t/g,'  ').replace(/ {3,}/g,'  ').trim().replace(/^_{2,}\s*(?=\d+[.)]\s)/,'')).filter(Boolean); // "___ 1." is an answer blank before the number
+ let kAt=-1;allLines.forEach((s,i)=>{if(s.length<40&&/^answers?\s*key\b/i.test(s))kAt=i});
+ if(kAt>=0){let pend=0;allLines.slice(kAt+1).forEach(s=>{if(/^\d+$/.test(s)){pend=+s;return}const km=s.match(/^(\d+)\s*[.):\-–]\s*(.+)$/);if(km)GK[+km[1]]=km[2].trim();else if(pend)GK[pend]=s;pend=0});allLines.length=kAt}
+ allLines.forEach(s=>{if(!s)return;if(s.length<70&&HDR.test(s))secs.push({title:s.replace(/[:.\s]+$/,''),hdr:true,lines:[]});else secs[secs.length-1].lines.push(s)});
+ const sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);let noKey=0,cut=0;const MAXO=10;
+ secs.forEach(sec=>{
+  let pts=1,ptsSet=false,opts=[],cur=null,bi=-1,n0=items.length,lettered=true,wbMode=false,inKey=false;const key={},termsPush=str=>str.split(/\s*[,;•|\t]\s*|\s{2,}/).map(x=>x.trim()).filter(Boolean).forEach(x=>opts.push(x));const body=[],L5=o=>[...o,...Array(10).fill('')].slice(0,10);
+  const add=it=>items.push({wb:it.wb,q:it.q,t:it.t||'mcq',o:L5(it.o||[]),a:it.a||'',p:1,topic:sec.title,out:'',bl:'Remember',df:'Medium',inc:true});
+  const tail=s=>{const m=lettered&&opts.length>1&&s.match(/^(.*[^A-Za-z])([A-Z])$/),k=m?m[2].charCodeAt(0)-65:-1;return k>=0&&k<opts.length&&m[1].replace(/[\s_]+$/,'')?{q:m[1].replace(/[\s_]+$/,''),k}:null};
+  sec.lines.forEach(s=>{
+   if(inKey){const km=s.match(/^(\d+)\s*[.):\-–]?\s*(.+)$/);if(km)key[+km[1]]=km[2].trim();return}
+   if(/^answers?(\s*key)?\s*:?\s*$/i.test(s)||/^answer\s*key\b/i.test(s)){inKey=true;return}
+   const wm=s.match(/^word\s*bank\s*[:\-–]?\s*(.*)$/i);if(wm){wbMode=true;lettered=false;opts=[];termsPush(wm[1]);return}
+   if(wbMode&&!/^\d+[.)]/.test(s)&&!/^directions?/i.test(s)){termsPush(s);return}
+   s=s.replace(/ {2,}/g,' '); // double spaces only separate word-bank terms
+   if(/^directions?\b/i.test(s)){body.push(s);const pm=s.match(/\((\d+(?:\.\d+)?)\s*(?:points?|pts?)\b[^)]*\)/i);if(pm){pts=+pm[1];ptsSet=true}return}
+   const nm=s.match(/^\d+[.)]\s+(.+)$/),t=tail(nm?nm[1]:s);
+   if(t){cur=null;let o,a;if(opts.length<=MAXO){if(bi<0)bi=banks.push({n:sec.title||'Word bank',t:opts.join('\n')})-1;add({q:t.q,t:'bank',a:opts[t.k],wb:bi});return}else{cut++;const ix=sh([t.k,...sh(opts.map((_,i)=>i).filter(i=>i!=t.k)).slice(0,MAXO-1)]);o=ix.map(i=>opts[i]);a=String.fromCharCode(65+ix.indexOf(t.k))}add({q:t.q,o,a});return}
+   if(nm){wbMode=false;const am=nm[1].match(/^(.*?)\s*\bans(?:wer)?\s*[:=]\s*(.*)$/i); // "… Answer: ______" on the same line is a blank, not part of the question
+    cur={q:am?am[1]:nm[1],o:[],a:am&&!/^[_\s.\-–]*$/.test(am[2])?am[2].trim():'',n:+s.match(/^\d+/)[0]};items.push(cur);return}
+   const ans=cur&&s.match(/^(?:ans(?:wer)?|key)\s*[:=.]\s*(.+)$/i);if(ans){cur.a=ans[1].trim();return}
+   const next=String.fromCharCode(65+(cur?cur.o.length:opts.length));
+   if(new RegExp('^'+next+'[.)]\\s*\\S').test(s)){(cur?cur.o:opts).push(...extractOpts(s,next));return}
+   if(cur)cur.q+=' '+s;else body.push(s);
+  });
+  for(let i=n0;i<items.length;i++){ // numbered questions collected in `cur` form: finish them
+   const it=items[i];if(it.t)continue;
+   if(GK[it.n])it.a=GK[it.n];else if(/^[_\s.\-–]*$/.test(it.a))it.a='';
+   if(it.o.length<2&&!lettered&&opts.length>=2){const ans=key[it.n]||it.a,tm=opts.find(x=>normQ(x)==normQ(ans));if(bi<0)bi=banks.push({n:sec.title||'Word bank',t:opts.join('\n')})-1;Object.assign(it,{t:'bank',wb:bi,a:tm||'',o:[],topic:sec.title,out:'',bl:'Remember',df:'Medium',inc:true});if(!tm)noKey++;continue}
+   if(it.o.length>=2){const lm=it.a.match(/^\(?([A-Z])\)?(?:[.)\s]|$)/i),k=lm?lm[1].toUpperCase().charCodeAt(0)-65:-1;it.t='mcq';it.a=k>=0&&k<it.o.length&&k<10?String.fromCharCode(65+k):'';if(!it.a)noKey++}
+   else{it.t='short';it.o=[];if(!it.a)noKey++}
+   it.o=L5(it.o);it.p=1;it.topic=sec.title;it.out='';it.bl='Remember';it.df='Medium';it.inc=true}
+  const how=body.filter(l=>/^(directions?|instructions?)\b/i.test(l)).join('\n'); // a typed answer needs them ("Write IC if…")
+  for(let i=n0;i<items.length;i++){items[i].p=ptsSet?pts:1;if(how&&items[i].t=='short')items[i].ps=how}
+  if(items.length==n0&&sec.hdr&&body.length)items.push({q:body.map(l=>FMT.get(nk(l))||l).join('\n'),t:'essay',o:L5([]),a:'',p:ptsSet?pts:5,topic:sec.title,out:'',bl:'Remember',df:'Medium',inc:true});
+ });
+ if(noKey)notes.push(noKey+' item(s) have no answer yet — choose the correct answer in each before using them.');
+ if(cut)notes.push('Your option list has more than 10 choices, so each item shows the correct choice plus 9 random others (shuffled).');
+ if(items.some(i=>i.t=='essay'))notes.push('Sections with no items were imported as one essay each (marked by hand); check the points.');
+ return{items,notes,banks};
+}
+const normQ=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+const STOPW=new Set('the a an of to in on and or is are was were be by for with as at that this it which what who following'.split(' '));
+/* included items only; returns repeated/near-repeated pairs and choice lists with a repeated choice. Indexes refer to S.items. */
+function dupCheck(items){
+ const L=items.map((x,i)=>({x:flat(x),i})).filter(z=>z.x.inc&&normQ(z.x.q)).map(z=>{const n=normQ(z.x.q);return{i:z.i,x:z.x,n,w:new Set(n.split(' ').filter(w=>w&&!STOPW.has(w)))}}),pairs=[],dupChoices=[];
+ for(let a=0;a<L.length;a++)for(let b=a+1;b<L.length;b++){const A=L[a],B=L[b];let s=0,ex=A.n==B.n;
+  if(ex)s=1;else if(A.w.size>=4&&B.w.size>=4){let c=0;A.w.forEach(w=>B.w.has(w)&&c++);s=c/(A.w.size+B.w.size-c)}
+  if(ex||s>=.75)pairs.push({a:A.i,b:B.i,sim:s,exact:ex,conflict:normQ(A.x.a)!=normQ(B.x.a)&&A.x.t==B.x.t&&A.x.t!='essay'})}
+ L.forEach(z=>{if(z.x.t!='mcq'&&z.x.t!='msq')return;const seen={};z.x.o.forEach((o,k)=>{const n=normQ(o);if(!n)return;if(seen[n]!=null)dupChoices.push({i:z.i,t:o});seen[n]=k})});
+ return{pairs,dupChoices};
+}
+function flat(it){
+ if(it.t!='bank')return it;const b=(S.wb||[])[+it.wb],all=(b?b.t:'').split('\n').map(s=>s.trim()).filter(Boolean),k=all.indexOf(it.a);
+ return{...it,t:'mcq',o:[...all.slice(0,10),...Array(10).fill('')].slice(0,10),a:k<0||k>9?'':'ABCDEFGHIJ'[k],over:all.length>10};
+}
+function onlineRows(items){items=items.map(flat);
+ const rows=[ONLINE_HEAD],bad=[];
+ items.forEach((x,i)=>{const q=(x.q||'').trim();if(!q)return;const o=[0,1,2,3,4,5,6,7,8,9].map(k=>(x.o[k]||'').trim()),a=(x.a||'').trim(),n=o.filter(Boolean).length;let e='';
+  if(x.over)e='its word bank has more than 10 terms';else if(x.t=='mcq'&&(n<2||(a&&!o['ABCDEFGHIJ'.indexOf(a.toUpperCase())])))e='needs 2+ choices and a valid correct letter';
+  else if(x.t=='msq'&&(n<2||(a&&(!/^[A-Ea-e](\s*,\s*[A-Ea-e])*$/.test(a)||a.toUpperCase().split(/\s*,\s*/).some(l=>!o['ABCDE'.indexOf(l)])))))e='needs 2+ choices and correct letters like A,C that have text';
+  else if(x.t=='numeric'&&a&&!/^\s*-?[\d.,]+\s*((±|\+\/?-)\s*[\d.,]+)?\s*$/.test(a))e='answer must be a number, or number±tolerance';
+  else if(x.t=='match'&&o.filter(p=>/^[^:]+::[^:]+$/.test(p.trim())).length<2)e='needs 2+ pairs written Left :: Right';
+  if(e){bad.push(`Item ${i+1}: ${e}`);return}
+  const ans=x.t=='tf'?(a?/^t/i.test(a)?'T':'F':''):x.t=='mcq'||x.t=='msq'?a.toUpperCase():x.t=='match'?'':a;
+  const none=x.t=='tf'||x.t=='short'||x.t=='enum'||x.t=='numeric'||x.t=='essay';rows.push([q,x.t,...(none?['','','','','']:o.slice(0,5)),ans,+x.p>0?x.p:1,x.topic||'',x.out||'',x.bl||'',x.df||'',...(none||x.t=='match'?['','','','','']:o.slice(5,10)),x.ps||'']);
+ });
+ return{rows,bad};
+}
+function genExam(){
+ const items=S.items.filter(i=>i.inc&&i.q.trim()).map(flat).filter(i=>['mcq','tf','short'].includes(i.t));
+ if(!items.length)return{err:'Add at least one included multiple-choice, true/false or short-answer item (the other types are for the online exam only).'};
+ for(const it of items){
+  if(it.t=='mcq'){const o=it.o.map(x=>x.trim());if(o.filter(Boolean).length<2||!o['ABCDEFGHIJ'.indexOf(it.a)])return{err:`Item "${it.q.slice(0,40)}": needs 2+ choices and a non-empty correct choice.`}}
+  if(!String(it.a).trim())return{err:`Item "${it.q.slice(0,40)}": missing answer.`}}
+ const seed=Date.now()%1e9,sets='ABC'.slice(0,+S.exam.sets||1).split(''),parts=[['mcq','Part I. Multiple Choice'],['tf','Part II. True or False'],['short','Part III. Short Answer']];
+ let ex='',key='';
+ sets.forEach((L,si)=>{
+  const r=rng(seed+si*977);let n=0,body='',kk='';
+  parts.forEach(([t,title])=>{
+   let g=items.filter(i=>i.t==t);if(!g.length)return;if(si>0)g=shuf(g,r);
+   body+=`<h3>${title}</h3>`;
+   g.forEach(it=>{n++;if(t=='mcq'){let ch=it.o.map((x,j)=>({x:x.trim(),ok:'ABCDEFGHIJ'[j]==it.a})).filter(c=>c.x);if(si>0)ch=shuf(ch,r);
+    body+=`<p><b>${n}.</b> ${esc(it.q)}<br>${ch.map((c,j)=>`${'ABCDEFGHIJ'[j]}. ${esc(c.x)}`).join('<br>')}</p>`;kk+=`<li value="${n}">${'ABCDEFGHIJ'[ch.findIndex(c=>c.ok)]}</li>`}
+    else if(t=='tf'){body+=`<p><b>${n}.</b> ______ ${esc(it.q)}</p>`;kk+=`<li value="${n}">${it.a=='T'?'True':'False'}</li>`}
+    else{body+=`<p><b>${n}.</b> ${esc(it.q)}<br>______________________________________________</p>`;kk+=`<li value="${n}">${esc(it.a)}</li>`}})});
+  const ttl=S.exam.title||'Examination';
+  ex+=`<div class="doc page">${docHead(ttl+' — Set '+L)}<p>Name: ____________________ Section: ________ Date: ________ Score: ____ / ${n}</p><p><i>${esc(S.exam.instr)}</i></p>${body}</div>`;
+  key+=`<div class="doc page">${docHead(ttl+' — Set '+L+' Answer Key')}<ol style="columns:3">${kk}</ol></div>`});
+ const tp=[...new Set(items.map(i=>i.topic.trim()||'General'))],cnt=(t,b)=>items.filter(i=>(i.topic.trim()||'General')==t&&i.bl==b).length;
+ const tos=`<div class="doc page">${docHead((S.exam.title||'Examination')+' — Table of Specifications')}<table><tr><th>Topic</th>${BL.map(b=>`<th>${b}</th>`).join('')}<th>Items</th><th>%</th></tr>
+ ${tp.map(t=>{const tot=BL.reduce((s,b)=>s+cnt(t,b),0);return`<tr><td>${esc(t)}</td>${BL.map(b=>`<td>${cnt(t,b)||''}</td>`).join('')}<td>${tot}</td><td>${(tot/items.length*100).toFixed(1)}</td></tr>`}).join('')}
+ <tr><th>Total</th>${BL.map(b=>`<th>${items.filter(i=>i.bl==b).length}</th>`).join('')}<th>${items.length}</th><th>100</th></tr></table>${foot()}</div>`;
+ return{last:{exam:ex,key,tos}}}
+
+/* ---------- builder screen ---------- */
+async function bLoad(){if(bLoaded)return;const d=await api('bank_get');if(d.data)S={...S,...d.data,last:null};if(!S.settings.teacher)S.settings.teacher=ME.name;bLoaded=true}
+function bSave(){clearTimeout(saveT);saveT=setTimeout(()=>api('bank_put',{data:{items:S.items,wb:S.wb,exam:S.exam,settings:S.settings}}).catch(e=>toast(e.message,true)),600)}
+const bnd=(el,o,k,fn)=>{const cb=el.type==='checkbox';if(cb)el.checked=!!o[k];else el.value=o[k]??'';
+ el.addEventListener(cb||el.tagName==='SELECT'?'change':'input',()=>{o[k]=cb?el.checked:el.value;bSave();fn&&fn()});return el};
+const bsel=(arr)=>h('select',{},...arr.map(([v,l])=>h('option',{value:v},l)));
+const bL=(label,el)=>h('label',{class:'fld'},h('span',{},label),el);
+function bdown(name,text,type){const a=h('a',{href:URL.createObjectURL(new Blob([text],{type})),download:name});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Downloaded '+name)}
+function printHTML(html,word){if(word)return bdown('document.doc','<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>.page{page-break-after:always}table{border-collapse:collapse}td,th{border:1px solid #000;padding:4px}h1,h2{text-align:center}</style></head><body>'+html+'</body></html>','application/msword');
+ document.querySelector('#printzone').innerHTML=html;window.print()}
+const sampleItems=()=>{const m=(q,t,o,a,p,topic,bl,df)=>({...newItem(),q,t,o:[...o,...Array(10).fill('')].slice(0,10),a,p,topic,bl,df});return[
+ m('Which functional group defines an alcohol?','mcq',['-OH','-COOH','-NH2','-CHO'],'A',1,'Functional groups','Remember','Easy'),
+ m('Methane is the simplest alkane.','tf',[],'T',1,'Alkanes','Remember','Easy'),
+ m('Select ALL hydrocarbons.','msq',['Methane','Ethanol','Benzene','Acetic acid'],'A,C',2,'Hydrocarbons','Understand','Medium'),
+ m('Name the process that breaks large hydrocarbons into smaller ones.','short',[],'cracking | catalytic cracking',1,'Petroleum','Remember','Medium'),
+ m('How many carbon atoms are in propane?','numeric',[],'3',1,'Alkanes','Remember','Easy'),
+ m('Match each compound to its class.','match',['Ethanol :: Alcohol','Ethanal :: Aldehyde','Ethanoic acid :: Carboxylic acid'],'',3,'Functional groups','Understand','Medium'),
+ m('Explain why alcohols boil higher than alkanes of similar mass.','essay',[],'',5,'Properties','Analyze','Hard'),
+ m('Which of these is an ether?','mcq',['CH3OCH3','CH3CHO','CH3COOH','CH3OH'],'A',1,'Functional groups','Remember','Easy')]};
+function importTxt(txt){const r=examFromText(txt),have=new Set(S.items.map(x=>normQ(x.q)));let skipped=0;
+ r.items=r.items.filter(x=>{const n=normQ(x.q);if(have.has(n)){skipped++;return false}have.add(n);return true});
+ if(skipped)r.notes.unshift(skipped+' repeated question(s) were skipped because they are already in the bank or appear twice in the file.');
+ if(!r.items.length&&!skipped)return{err:'No questions found. Expected "Test No. 1" sections with a lettered option list, or numbered questions with A. B. C. choices.'};
+ const used=[...new Set(r.items.filter(x=>x.t=='bank').map(x=>x.wb))],map={};
+ used.forEach(u=>{const b=r.banks[u],ex=S.wb.findIndex(w=>w.t.trim()==b.t.trim());map[u]=ex>=0?ex:S.wb.push(b)-1});r.items.forEach(x=>{if(x.t=='bank')x.wb=map[x.wb]});
+ S.items.push(...r.items);bSave();return{msg:'Imported '+r.items.length+' items. '+r.notes.join(' ')}}
+function importCsv(text){const rows=parseCSVb(text.replace(/^﻿/,''));if(rows.length<2)throw new Error('That file is empty.');
+ const hd=rows[0].map(x=>x.trim().toLowerCase()),c=n=>hd.indexOf(n);if(c('question')<0||c('type')<0)throw new Error('The file needs "question" and "type" columns.');
+ const g=(r,n)=>c(n)<0?'':String(r[c(n)]??'').trim(),have=new Set(S.items.map(x=>normQ(x.q)+'|'+normQ(x.ps||'')));let added=0,skipped=0;
+ rows.slice(1).forEach(r=>{const q=g(r,'question'),t=g(r,'type').toLowerCase();if(!q||!TYPES.some(x=>x[0]==t)||have.has(normQ(q)+'|'+normQ(g(r,'passage')))){if(q)skipped++;return}have.add(normQ(q)+'|'+normQ(g(r,'passage')));
+  S.items.push({q,ps:g(r,'passage'),t,o:'abcdefghij'.split('').map(n=>g(r,n)),a:g(r,'answer'),p:+g(r,'points')>0?+g(r,'points'):1,topic:g(r,'topic'),out:g(r,'outcome'),bl:g(r,'bloom')||'Remember',df:g(r,'difficulty')||'Medium',inc:true});added++});
+ bSave();return{msg:`Imported ${added} item(s)`+(skipped?`, skipped ${skipped} repeated or unsupported.`:'.')}}
+
+async function builder(){
+ await bLoad();
+ const draw=()=>{
+  const I=S.items;I.forEach(it=>{while(it.o.length<10)it.o.push('');if(it.p==null)it.p=1});
+  const act=(label,fn,cls='g')=>h('button',{class:cls,type:'button',onclick:fn},label);
+  const fileIn=(accept,fn)=>h('input',{type:'file',accept,onchange:async e=>{const f=e.target.files[0];e.target.value='';if(f)try{await fn(f)}catch(x){tmp={err:x.message,msg:''};draw()}}});
+  const pasteTa=h('textarea',{rows:4,class:'mono',placeholder:'Test No. 1\nDirections: …(2 points each)\nA. Option …B. Option …\nQuestion text… A'});
+  const online=()=>{const r=onlineRows(S.items.filter(i=>i.inc));if(r.bad.length){tmp={err:'Fix these before creating the online exam: '+r.bad.join(' · '),msg:''};return draw()}
+   if(r.rows.length<2){tmp={err:'Add at least one included item first.',msg:''};return draw()}
+   PREFILL={title:S.exam.title,csv:r.rows.map(x=>x.map(csvq).join(',')).join('\n')};location.hash='#/new'};
+  const gen=()=>{const r=genExam();if(r.err){tmp={err:r.err,msg:''};}else{S.last=r.last;tmp={err:'',msg:'Exam, answer key and TOS generated below.'}}draw()};
+  const fresh=async()=>{if(!await ask('Start a new exam? This clears the current items, word banks and exam title so you can build another. School, teacher and signature stay. Print or download this exam first.','Start new exam'))return;
+   S.items=[];S.wb=[];S.exam.title='';S.last=null;OPEN.clear();tmp={err:'',msg:'Ready for a new exam.'};bSave();draw();window.scrollTo(0,0)};
+  const bankCsv=()=>{const r=onlineRows(S.items.filter(i=>i.inc));if(r.bad.length)toast(r.bad.length+' item(s) skipped: '+r.bad[0],true);bdown('item_bank.csv','﻿'+r.rows.map(x=>x.map(csvq).join(',')).join('\r\n'),'text/csv')};
+  const wbCard=h('div',{class:'card'},h('h2',{},`Word banks (${S.wb.length})`),h('p',{class:'mut'},'A word bank is one list of up to 10 terms shared by many questions. Create it once, then add items of type “Word bank” and pick each one’s correct term. Online, every question shows the whole list as its choices.'),
+   ...S.wb.map((b,k)=>h('div',{class:'cols',style:'margin-bottom:.8rem'},bL('Bank name',bnd(h('input',{type:'text'}),b,'n')),bL('Terms — one per line, up to 10',bnd(h('textarea',{rows:5}),b,'t')),
+     b.t.split('\n').filter(s=>s.trim()).length>10?h('p',{class:'badge b-bad',role:'alert'},'More than 10 terms'):null,
+     h('div',{},act(`Delete bank ${k+1}`,async()=>{if(!await ask('Delete this word bank? Items using it lose their term.','Delete'))return;S.wb.splice(k,1);S.items.forEach(it=>{if(it.t=='bank'){if(it.wb!==''&&+it.wb==k){it.wb='';it.a=''}else if(+it.wb>k)it.wb=String(+it.wb-1)}});bSave();draw()},'d sm')))),
+   act('+ Add word bank',()=>{S.wb.push({n:'Word bank '+(S.wb.length+1),t:''});bSave();draw()},'g sm'));
+  const itemCard=(it,i)=>{
+   const T=it.t,wbs=S.wb;
+   const typeSel=bnd(bsel(TYPES),it,'t',()=>{if(it.t=='tf'&&!/^[TF]$/.test(it.a))it.a='T';if(it.t=='mcq'&&!/^[A-J]$/.test(it.a))it.a='';if(it.t=='essay'&&/^[A-J]$/.test(it.a))it.a='';OPEN.add(i);draw()});
+   let ans=null;
+   if(T=='bank'){const b=wbs[+it.wb],terms=()=>{const bb=S.wb[+it.wb];return bb?bb.t.split('\n').map(s=>s.trim()).filter(Boolean):[]};
+    const tsel=bsel([['','— choose —'],...terms().map(x=>[x,x])]);bnd(tsel,it,'a');
+    tsel.addEventListener('focus',()=>{const cur=it.a;tsel.replaceChildren(...[['','— choose —'],...terms().map(x=>[x,x])].map(([v,l])=>h('option',{value:v},l)));tsel.value=cur});
+    ans=[bL('Word bank',bnd(bsel(wbs.length?[['','— choose a bank —'],...wbs.map((x,k)=>[String(k),x.n||'Word bank '+(k+1)])]:[['','— add a word bank above —']]),it,'wb',()=>{it.a='';OPEN.add(i);draw()})),bL('Correct term',tsel)]}
+   else if(T=='mcq')ans=bL('Correct',bnd(bsel([['','— choose —'],...'ABCDEFGHIJ'.split('').map(x=>[x,x])]),it,'a'));
+   else if(T=='tf')ans=bL('Correct',bnd(bsel([['T','True'],['F','False']]),it,'a'));
+   else if(T!='match'&&T!='essay')ans=bL({msq:'Correct letters (e.g. A,C)',short:'Accepted answers (separate with |)',enum:'Entries separated by ; (spellings by |)',numeric:'Number, or number±tolerance (9.8±0.1)'}[T],bnd(h('input',{type:'text'}),it,'a'));
+   if(T=='essay')ans=bL('Model answer (for your marking; students never see it)',bnd(h('textarea',{rows:2}),it,'a'));
+   const oin=(j,l)=>bL(l,bnd(h('input',{type:'text'}),it.o,j));
+   const extra=T=='mcq'?[h('div',{class:'cols'},...'ABCDE'.split('').map((l,j)=>oin(j,'Choice '+l))),h('details',{class:'g',open:it.o.slice(5).some(Boolean)},h('summary',{},'More choices F–J (up to 10)'),h('div',{class:'cols'},...'FGHIJ'.split('').map((l,j)=>oin(j+5,'Choice '+l))))]:
+    T=='msq'?[h('div',{class:'cols'},...'ABCDE'.split('').map((l,j)=>oin(j,'Choice '+l)))]:
+    T=='match'?[h('div',{class:'cols'},...[0,1,2,3,4].map(j=>oin(j,'Pair '+(j+1)+' (Left :: Right)')))]:[];
+   const q=bnd(h('textarea',{rows:2}),it,'q');
+   return h('details',{class:'card',open:OPEN.has(i),ontoggle:e=>{e.target.open?OPEN.add(i):OPEN.delete(i)}},
+    h('summary',{style:'cursor:pointer;font-weight:600'},`Item ${i+1} · ${(TYPES.find(x=>x[0]==T)||[])[1]||T} · ${(it.q||'(empty question)').slice(0,70)}${it.inc?'':' · excluded'}`),
+    h('div',{style:'margin-top:.7rem;display:grid;gap:.8rem'},bL('Passage (optional): shared text shown above the question. Give the same passage to several items to share it. <u>word</u> keeps an underline, <b> bold, <i> italic.',bnd(h('textarea',{rows:3}),it,'ps')),bL('Question',q),
+     h('div',{class:'cols'},bL('Type',typeSel),bL('Points',bnd(h('input',{type:'number',min:0,step:'any'}),it,'p')),...(Array.isArray(ans)?ans:ans?[ans]:[])),...extra,
+     h('div',{class:'cols'},bL('Topic',bnd(h('input',{type:'text'}),it,'topic')),bL('Outcome code',bnd(h('input',{type:'text'}),it,'out')),bL("Bloom's level",bnd(bsel(BL.map(x=>[x,x])),it,'bl')),bL('Difficulty',bnd(bsel(DF.map(x=>[x,x])),it,'df'))),
+     h('div',{class:'bar'},h('label',{class:'tick',style:'padding:0'},bnd(h('input',{type:'checkbox'}),it,'inc'),'Include in exam'),act('Delete item',async()=>{if(!await ask('Delete this item?','Delete'))return;S.items.splice(i,1);OPEN.clear();bSave();draw()},'d sm'))))};
+  const dupCard=()=>{const r=dupCheck(S.items),n=S.items.filter(i=>i.inc&&normQ(i.q)).length,sn=i=>(S.items[i].q||'').slice(0,110);
+   if(!r.pairs.length&&!r.dupChoices.length)return h('div',{class:'val ok',role:'status'},`No repeated questions found among ${n} included items. ✓`);
+   const ex=i=>act(`Exclude item ${i+1}`,()=>{S.items[i].inc=false;bSave();draw()},'g sm');
+   return h('div',{class:'card',role:'status'},h('h2',{},`Repeat check: ${r.pairs.length} repeated pair(s), ${r.dupChoices.length} repeated choice(s)`),
+    ...r.pairs.map(p=>h('p',{},h('b',{},`Item ${p.a+1}`),' and ',h('b',{},`Item ${p.b+1}`),' — '+(p.exact?'exact repeat':Math.round(p.sim*100)+'% similar')+' ',p.conflict?h('span',{class:'badge b-bad'},'different answers!'):null,h('br'),h('span',{class:'mut'},`${p.a+1}: ${sn(p.a)}`),h('br'),h('span',{class:'mut'},`${p.b+1}: ${sn(p.b)}`),h('br'),ex(p.b),' ',ex(p.a))),
+    ...r.dupChoices.map(c=>h('p',{},`Item ${c.i+1} has a repeated choice: `,h('i',{},c.t))),h('p',{class:'mut'},'Excluding keeps the item in the bank but leaves it out of exams and exports. Similar means mostly the same words — judge each pair yourself.'));};
+  const pv=h('div',{class:'pv',tabindex:0,role:'region','aria-label':'Preview of exams, keys and TOS'});if(S.last)pv.innerHTML=S.last.exam+S.last.key+S.last.tos;
+  M.replaceChildren(
+   head('Exam Builder','Build an item bank once. Print Sets A/B/C with answer key and TOS, or turn it into an online exam.',act('Generate exam, key & TOS',gen,''),act('Create online exam',online),act('New exam',fresh,'g')),
+   tmp.err?h('p',{class:'val bad',role:'alert'},tmp.err):null,tmp.msg?h('p',{class:'val ok',role:'status'},tmp.msg):null,
+   h('div',{class:'card'},h('h2',{},'Paper'),h('p',{class:'mut'},'Set A keeps your order. Sets B and C shuffle items within each part and shuffle answer choices, so neighbours get different papers. Print the answer key right after generating.'),
+    h('div',{class:'cols'},bL('Exam title',bnd(h('input',{type:'text'}),S.exam,'title')),bL('Number of sets',bnd(bsel([[1,'1 (Set A)'],[2,'2 (A, B)'],[3,'3 (A, B, C)']]),S.exam,'sets'))),
+    bL('Instructions',bnd(h('textarea',{rows:2}),S.exam,'instr')),
+    h('div',{class:'cols'},bL('School',bnd(h('input',{type:'text'}),S.settings,'school')),bL('Prepared by',bnd(h('input',{type:'text'}),S.settings,'teacher')),bL('Signature block (e.g. assistant dean)',bnd(h('textarea',{rows:2}),S.settings,'sig'))),
+    h('div',{class:'bar',style:'margin-top:.8rem'},act('Load sample items',()=>{S.items.push(...sampleItems());bSave();tmp={msg:'Sample items added.',err:''};draw()}),act('Check for repeats',()=>{tmp.rev=1;tmp.err='';tmp.msg='';draw()}))),
+   tmp.rev?dupCard():null,
+   h('div',{class:'card'},h('h2',{},'Import & export'),
+    h('div',{class:'cols'},bL('Import bank (CSV, same columns as the online exam)',fileIn('.csv',async f=>{tmp=Object.assign({err:'',msg:''},importCsv(await f.text()));draw()})),
+     bL('Import an exam from Word (.docx)',fileIn('.docx',async f=>{let r;try{const txt=await docxText(f);r=passageExam(FLINES,FRUNS)||importTxt(txt);FMT.clear()}catch(e){r={err:'Could not read that Word file. Save it as .docx (not .doc), or paste its text instead.'}}tmp=Object.assign({err:'',msg:''},r);draw()}))),
+    bL('PDF or other text — open the file, select all, copy, paste here',pasteTa),
+    h('div',{class:'bar',style:'margin-top:.6rem'},act('Import pasted text',()=>{tmp=Object.assign({err:'',msg:''},importTxt(pasteTa.value));draw()}),act('Export bank (CSV)',bankCsv)),
+    h('p',{class:'mut'},'Reads "Test No. N" sections: a lettered option list shared by the items, each item ending with its answer letter, points from "(2 points each)"; or numbered questions with A. B. C. choices and an optional "Answer: B" line. A Word Bank: list with numbered blanks and an Answer Key section works too. Sections without items become essays. PDFs are not read directly — copy the text out and paste it.')),
+   S.last?h('div',{class:'card'},h('h2',{},'Output'),h('div',{class:'bar'},act('Print exams',()=>printHTML(S.last.exam),''),act('Print answer keys',()=>printHTML(S.last.key),''),act('Print TOS',()=>printHTML(S.last.tos),''),
+     act('Word: exams',()=>printHTML(S.last.exam,1)),act('Word: keys',()=>printHTML(S.last.key,1)),act('Word: TOS',()=>printHTML(S.last.tos,1)),act('Start a new exam',fresh,'')),pv):null,
+   wbCard,
+   h('h2',{style:'margin:1rem 0 .5rem'},`Item bank (${I.length})`),
+   I.length?h('div',{class:'bar'},act('Expand all',()=>{I.forEach((_,i)=>OPEN.add(i));draw()},'g sm'),act('Collapse all',()=>{OPEN.clear();draw()},'g sm')):h('div',{class:'card empty'},h('h2',{},'No items yet'),h('p',{},'Add one below, import a CSV or Word file, or press “Load sample items”.')),
+   ...I.map(itemCard),act('+ Add item',()=>{I.push(newItem());OPEN.add(I.length-1);bSave();draw()},'g'))};
+ draw()}
+</script>
+
+<script>
+const $=s=>document.querySelector(s),M=$('#m');
+// views pass null for absent sections; the browser would print them as the text "null"
+M.replaceChildren=(...k)=>Element.prototype.replaceChildren.call(M,...k.filter(x=>x!=null&&x!==false));
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(v==null||v===false)continue;if(n==='class')e.className=v;else if(n==='style')e.style.cssText=v;else if(n in e)e[n]=v;else e.setAttribute(n,v===true?'':v)}e.append(...k.flat().filter(x=>x!=null&&x!==false));return e};
+let TOKEN='',ME=null,PREFILL=null,SUBJ='';/* SUBJ = the subject the teacher is working in; shared by Exams, Roster and Scores */try{TOKEN=sessionStorage.getItem('oec_t')||''}catch(_){}
+/* every server call goes through one function; a 401 sends the teacher back to the login screen */
+const api=(name,body)=>new Promise((res,rej)=>{
+ if(!window.google||!google.script)return rej(new Error('Open this page from the web app link.'));
+ google.script.run.withSuccessHandler(r=>{
+   if(r&&r.ok)return res(r.data);
+   if(r&&r.code===401&&TOKEN)logout(r.error);
+   rej(new Error((r&&r.error)||'Something went wrong.'))})
+  .withFailureHandler(()=>rej(new Error('Cannot reach the server. Check your connection and try again.'))).api(name,TOKEN,body||{})});
+function toast(msg,bad){const p=h('p',{class:bad?'bad':''},msg);$('#toast').append(p);setTimeout(()=>p.remove(),bad?6000:2800)}
+/* in-page confirm: native confirm() is blocked inside Apps Script's sandbox */
+function ask(msg,yes='OK'){return new Promise(r=>{
+ const done=v=>{m.remove();document.removeEventListener('keydown',esc);r(v)},esc=e=>{if(e.key==='Escape')done(false)};
+ const no=h('button',{class:'g',onclick:()=>done(false)},'Cancel'),ok=h('button',{class:'dd',onclick:()=>done(true)},yes);
+ const m=h('div',{class:'modal',role:'alertdialog','aria-modal':'true'},h('div',{},h('p',{},msg),h('div',{class:'bar'},no,ok)));
+ document.body.append(m);document.addEventListener('keydown',esc);no.focus()})}
+/* question text may carry <u>, <b>, <i> (kept from a Word upload); everything else stays plain text, so nothing can inject markup */
+const fq=s=>{const f=document.createDocumentFragment(),st=[f];String(s??'').split(/(<\/?[ubi]>)/i).forEach(p=>{const m=/^<(\/?)([ubi])>$/i.exec(p);
+ if(!m){if(p)st[st.length-1].append(document.createTextNode(p));return}
+ const t=m[2].toLowerCase();if(m[1]){const k=st.map(e=>e.nodeName&&e.nodeName.toLowerCase()).lastIndexOf(t);if(k>0)st.length=k}else{const e=document.createElement(t);st[st.length-1].append(e);st.push(e)}});return f};
+const dt=t=>t?new Date(t).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'';
+const head=(title,sub,...acts)=>h('div',{class:'ph'},h('div',{},h('h1',{},title),sub?h('p',{class:'sub'},sub):null),h('div',{class:'chips'},...acts));
+const TL={mcq:'Multiple choice',msq:'Multi-select',short:'Short answer',enum:'Enumeration',num:'Numeric',match:'Matching',essay:'Essay'};
+const csvCell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function download(name,rows){const a=h('a',{href:URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv'})),download:name.replace(/[^\w.-]+/g,'_')});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(_){const i=h('textarea',{value:t});document.body.append(i);i.select();document.execCommand('copy');i.remove()}toast('Link copied')}
+/* with a student site set (Account), every share link points there: only that site can run the camera */
+const base=()=>ME.site||ME.url,classLink=()=>base()?base()+'?t='+ME.slug:'',examLink=pid=>base()?base()+'?exam='+pid:'';
+const linkRow=(label,link)=>h('div',{class:'copy'},h('input',{type:'text',readOnly:true,value:link||'(deploy the web app to get a link)','aria-label':label}),h('button',{class:'g',disabled:!link,onclick:()=>copyText(link)},'Copy'));
+
+/* ---------- login / sign-up / session ---------- */
+function logout(msg){TOKEN='';ME=null;try{sessionStorage.removeItem('oec_t')}catch(_){}login(msg||'')}
+async function login(msg=''){
+ document.body.classList.add('out');$('#nav').replaceChildren();$('#foot').replaceChildren();
+ let first=false;try{first=(await api('status')).firstRun}catch(x){msg=msg||x.message}
+ let mode=first?'up':'in';
+ const draw=()=>{
+  const up=mode==='up',u=h('input',{type:'text',autocomplete:'username',required:true,maxLength:30}),p=h('input',{type:'password',autocomplete:up?'new-password':'current-password',required:true}),
+   nm=h('input',{type:'text',maxLength:60,required:up,autocomplete:'name'}),inv=h('input',{type:'text',autocomplete:'off'}),
+   e=h('p',{role:'alert',style:'color:var(--bad);font-weight:600;min-height:1.5em'},msg),btn=h('button',{style:'width:100%'},up?(first?'Create administrator account':'Create account'):'Log in');
+  const fld=(l,el,hint)=>h('label',{class:'fld',style:'margin-bottom:.8rem'},h('span',{},l),el,hint?h('small',{class:'mut'},hint):null);
+  M.replaceChildren(h('form',{class:'card login',onsubmit:async ev=>{ev.preventDefault();e.textContent='';btn.disabled=true;
+    try{const r=await api(up?'signup':'login',up?{user:u.value,name:nm.value,password:p.value,invite:inv.value}:{user:u.value,password:p.value});
+     TOKEN=r.token;try{sessionStorage.setItem('oec_t',TOKEN)}catch(_){}await start()}catch(x){e.textContent=x.message;btn.disabled=false}}},
+   h('h2',{},'Teacher dashboard'),
+   first?h('p',{class:'mut'},'First time here: the account you create now becomes the administrator.'):h('div',{class:'tabs'},h('button',{type:'button',class:up?'g':'',onclick:()=>{mode='in';msg='';draw()}},'Log in'),h('button',{type:'button',class:up?'':'g',onclick:()=>{mode='up';msg='';draw()}},'Create account')),
+   up?fld('Your name',nm):null,fld('Username',u,up?'3-30 letters, numbers, dot, dash or underscore.':null),fld('Password',p,up?'At least 8 characters.':null),
+   up&&!first?fld('Invite code',inv,'Ask the administrator for it.'):null,
+   h('p',{},btn),e));u.focus()};
+ draw()}
+async function start(){
+ try{ME=await api('me')}catch(x){return login(x.message)}
+ document.body.classList.remove('out');
+ $('#nav').replaceChildren(...[['exams','Exams'],['builder','Builder'],['roster','Roster'],['record','Scores'],['account','Account'],...(ME.role==='admin'?[['admin','Admin']]:[])].map(([v,l])=>h('a',{class:'n','data-v':v,href:'#/'+v},l)));
+ $('#foot').replaceChildren(h('b',{},ME.name),ME.role==='admin'?'Administrator':'Teacher',h('button',{onclick:()=>logout()},'Log out'));
+ route()}
+
+/* ---------- subjects: exams and rosters are kept apart per subject ---------- */
+const subjSel=(subs,on)=>{const s=h('select',{'aria-label':'Filter by subject',onchange:()=>{SUBJ=s.value;on()}},h('option',{value:''},'All subjects'),...subs.map(v=>h('option',{value:v,selected:v===SUBJ},v)));return s};
+const subjInput=(subs,val)=>{const i=h('input',{type:'text',maxLength:60,value:val||'',placeholder:'e.g. Organic Chemistry (leave empty for none)'}),id='subj'+Math.random().toString(36).slice(2);
+ i.setAttribute('list',id);return[i,h('datalist',{id},...subs.map(v=>h('option',{value:v})))]};
+/* ---------- exams ---------- */
+const BADGE={open:'Open',closed:'Closed',scheduled:'Scheduled',ended:'Ended'};
+async function exams(){
+ const all=await api('exams'),subs=await api('subjects'),list=all.filter(x=>!SUBJ||x.subject===SUBJ);
+ M.replaceChildren(head('Exams','Create an exam, share its link, then mark and review results here.',h('a',{class:'btn',href:'#/new'},'+ New exam')),
+  h('div',{class:'card share'},h('div',{},h('b',{},'Your class link'),h('p',{class:'mut'},'Students who open it see your open exams. Each exam below also has its own link.')),linkRow('Class link',classLink())),
+  subs.length?h('div',{class:'bar'},subjSel(subs,exams),h('p',{class:'mut'},`Showing ${list.length} of ${all.length}`)):null,
+  list.length?h('div',{class:'grid'},...list.map(x=>h('div',{class:'card ex'},
+    h('div',{style:'display:flex;justify-content:space-between;gap:.6rem;align-items:flex-start'},h('div',{},h('h3',{},x.title),x.school?h('div',{class:'mut'},x.school):null),h('span',{class:'badge b-'+x.state},BADGE[x.state])),
+    h('div',{class:'chips'},h('span',{class:'chip'},x.subject||'No subject'),h('span',{class:'chip'},x.minutes+' min'),h('span',{class:'chip'},x.items+' items'),x.code?h('span',{class:'chip'},'Code: '+x.code):null,
+      x.openAt?h('span',{class:'chip'},'Opens '+dt(x.openAt)):null,x.closeAt?h('span',{class:'chip'},'Closes '+dt(x.closeAt)):null),
+    x.enrolled?null:h('p',{class:'badge b-warn',style:'display:block;white-space:normal'},'No roster for this exam: anyone with the link can enter. Add students under Roster.'),
+    (x.camera||x.selfie||x.talking)&&!ME.site?h('p',{class:'badge b-warn',style:'display:block;white-space:normal'},'Camera exam: students must use your student site link. Set it under Account, or the camera will not run.'):null,
+    h('div',{class:'stats'},h('div',{},h('b',{},x.done),'submitted'),h('div',{},h('b',{},x.running),'in progress'),h('div',{},h('b',{},x.avg==null?'—':x.avg+'%'),'average')),
+    h('div',{class:'acts'},h('a',{class:'btn',href:'#/results/'+x.id},'Results'),h('a',{class:'btn g',href:'#/edit/'+x.id},'Edit'),
+      x.state!=='ended'?h('button',{class:'g',onclick:async()=>{await api('toggle',{id:x.id});toast(x.state==='closed'?'Exam opened':'Exam closed');exams()}},x.state==='closed'?'Open':'Close'):null,
+      h('button',{class:x.nk?'':'g',title:'Upload lines like "1, B", "2, T", "3, photosynthesis | photo-synthesis"',onclick:()=>keyUp(x)},x.nk?`Upload answer key (${x.nk} missing)`:'Update key'),
+      h('select',{'aria-label':'Subject of '+x.title,onchange:async ev=>{try{await api('set_subject',{id:x.id,subject:ev.target.value});toast('Subject saved');exams()}catch(e){toast(e.message,true)}}},h('option',{value:''},'No subject'),...subs.map(v=>h('option',{value:v,selected:v===x.subject},v))),
+      h('button',{class:'g',disabled:!base(),onclick:()=>copyText(examLink(x.pid))},'Copy link'),
+      h('button',{class:'d',onclick:async()=>{if(await ask(`Delete "${x.title}" and ALL its results? This cannot be undone.`,'Delete')){await api('delete',{id:x.id});toast('Exam deleted');exams()}}},'Delete'))))):
+  h('div',{class:'card empty'},h('h2',{},'No exams yet'),h('p',{},'Create your first exam from a CSV of questions, or build one in the Builder.'),h('a',{class:'btn',href:'#/new'},'+ New exam')))}
+
+/* one line per item, "number, answer"; regrades attempts already submitted */
+function keyUp(x){const f=h('input',{type:'file',accept:'.docx,.csv,.txt,text/plain,text/csv'});
+ f.onchange=async()=>{const fl=f.files[0];if(!fl)return;try{
+  let text;if(/\.docx$/i.test(fl.name)){try{text=await docxText(fl);FMT.clear()}catch(e){throw new Error('Could not read that Word file. Save it as .docx (not .doc).')}}else text=await fl.text();
+  const r=await api('set_key',{id:x.id,text});
+  toast(`Key saved for ${r.set} item(s)`+(r.regraded?` · ${r.regraded} submission(s) regraded`:'')+(r.bad.length?` · skipped: ${r.bad.slice(0,3).join('; ')}`:'')+(r.missing?` · ${r.missing} still without a key`:''),!!r.bad.length);exams()}catch(e){toast(e.message,true)}};f.click()}
+
+/* ---------- new exam ---------- */
+const SAMPLE=`question,type,A,B,C,D,E,answer,points,topic,outcome,bloom,difficulty,F,G,H,I,J
+Which part of a plant absorbs most water?,mcq,Leaf,Root,Stem,Flower,,B,1,Plants,,Remember,Easy,,,,,
+Water boils at a lower temperature at high altitude.,tf,,,,,,T,1,Matter,,Understand,Medium,,,,,
+Select ALL chemical changes.,msq,Rusting iron,Melting ice,Burning wood,Cutting paper,,"A,C",2,Matter,,Apply,Medium,,,,,
+Name the process plants use to make food from light.,short,,,,,,photosynthesis | photo-synthesis,1,Plants,,Remember,Easy,,,,,
+List the two forms of communication.,enum,,,,,,Verbal; Non-verbal | Nonverbal,2,Communication,,Remember,Easy,,,,,
+Acceleration due to gravity in m/s^2 (give a number).,numeric,,,,,,9.8±0.1,1,Motion,,Remember,Medium,,,,,
+Match each organ to its function.,match,Heart :: Pumps blood,Lung :: Gas exchange,Stomach :: Digests food,,,,3,Body,,Understand,Medium,,,,,
+Explain why the sky appears blue. (marked by your teacher),essay,,,,,,Rayleigh scattering of short wavelengths,5,Light,,Analyze,Hard,,,,,
+`;
+/* datetime-local wants the teacher's own clock, not UTC */
+const localDt=ms=>ms?new Date(ms-new Date(ms).getTimezoneOffset()*60000).toISOString().slice(0,16):'';
+/* the wording of every question as text boxes; typing updates items in place */
+function wordingList(items){
+ const box=(val,label,set,rows)=>{const e=h(rows?'textarea':'input',rows?{rows,'aria-label':label}:{type:'text','aria-label':label});e.value=val;e.oninput=()=>set(e.value);
+  if(!rows)e.onkeydown=ev=>{if(ev.key==='Enter')ev.preventDefault()};/* Enter would save a half-finished edit */
+  return e};
+ const row=(tag,...k)=>h('div',{style:'display:flex;gap:.5rem;align-items:center;margin-top:.4rem'},h('b',{style:'min-width:1.2rem'},tag),...k);
+ let last='';
+ return items.map((x,i)=>{const n='Question '+(i+1),first=x.passage&&x.passage!==last,run=[];last=x.passage;
+  if(first)for(let k=i;k<items.length&&items[k].passage===x.passage;k++)run.push(items[k]);
+  return[first?h('label',{class:'fld',style:'margin-top:1rem'},h('span',{},run.length>1?`Passage for questions ${i+1} to ${i+run.length}`:'Passage for question '+(i+1)),box(x.passage,'Passage for question '+(i+1),v=>run.forEach(y=>{y.passage=v}),5)):null,
+   h('div',{role:'group','aria-label':n,style:'padding:.8rem 0;border-bottom:1px solid var(--line)'},
+    h('p',{class:'mut',style:'margin:0 0 .3rem'},h('b',{},n),` · ${x.fixed?'True or false':TL[x.type]||x.type} · ${x.pts} pt`),
+    box(x.q,n+' text',v=>{x.q=v},2),
+    x.fixed?null:(x.choices||[]).map((c,k)=>row('ABCDEFGHIJ'[k],box(c,`${n}, choice ${'ABCDEFGHIJ'[k]}`,v=>{x.choices[k]=v}))),
+    (x.lefts||[]).map((l,k)=>row(k+1,box(l,`${n}, pair ${k+1} left`,v=>{x.lefts[k]=v}),h('span',{'aria-hidden':'true'},'→'),box(x.rights[k],`${n}, pair ${k+1} right`,v=>{x.rights[k]=v}))))]})}
+/* one form for both pages: no id = New exam, an id = Edit exam */
+async function newExam(id){
+ const g=id?await api('exam_get',{id}):null;
+ const subs=await api('subjects'),[subIn,subDl]=subjInput(subs,g?g.subject:SUBJ);
+ const fld=(l,el,hint)=>h('label',{class:'fld'},h('span',{},l),el,hint?h('small',{class:'mut'},hint):null);
+ const tick=(el,label,hint)=>h('label',{class:'tick'},el,h('span',{},h('b',{},label),hint?h('small',{class:'mut',style:'display:block'},hint):null));
+ const t=h('input',{type:'text',required:true,maxLength:120}),sc=h('input',{type:'text',maxLength:120}),mn=h('input',{type:'number',value:30,min:1,max:600}),cd=h('input',{type:'text',autocomplete:'off'}),
+  sh=h('input',{type:'checkbox',checked:true}),ss=h('input',{type:'checkbox',checked:true}),fs=h('input',{type:'checkbox',checked:true}),
+  cam=h('input',{type:'checkbox'}),cmode=h('select',{},h('option',{value:'lenient'},'Lenient: count and nudge, never lock'),h('option',{value:'strict'},'Strict: a long look-away is a warning (can auto-lock)')),
+  creq=h('input',{type:'checkbox'}),sf=h('input',{type:'checkbox',disabled:!ME.drive}),tk=h('input',{type:'checkbox'}),au=h('input',{type:'checkbox',checked:true}),ra=h('input',{type:'checkbox',disabled:!ME.drive}),
+  sk=h('input',{type:'number',value:3,min:1,max:20}),aw=h('input',{type:'number',value:3,min:1,max:120}),ic=h('input',{type:'number',value:0,min:0}),
+  oa=h('input',{type:'datetime-local'}),ca=h('input',{type:'datetime-local'}),
+  ta=h('textarea',{class:'mono',spellcheck:false,rows:10,placeholder:'Paste your questions here, or choose a CSV file…'}),file=h('input',{type:'file',accept:'.csv,text/csv'}),
+  val=h('div',{class:'val',role:'status'}),create=h('button',{disabled:!g},g?'Save changes':'Create exam'),err=h('p',{role:'alert',style:'color:var(--bad);font-weight:600'});
+ if(g){t.value=g.title;sc.value=g.school;mn.value=g.minutes;cd.value=g.code;sh.checked=g.shuffle;ss.checked=g.showScore;fs.checked=g.fullscreen;cam.checked=g.camera;cmode.value=g.cameraMode;creq.checked=g.cameraRequired;
+  sf.checked=g.selfie;tk.checked=g.talking;au.checked=g.autoSubmit;ra.checked=g.recordAudio;sk.value=g.strikeLimit;aw.value=g.awaySeconds;ic.value=g.itemCount;ic.max=g.items.length;oa.value=localDt(g.openAt);ca.value=localDt(g.closeAt)}
+ let timer;
+ async function check(){
+  const src=ta.value;if(!src.trim()){val.className='';val.replaceChildren();create.disabled=!g;if(g)ic.max=g.items.length;return}
+  try{const r=await api('validate',{csv:src});if(src!==ta.value)return;create.disabled=!!r.error;val.className='val '+(r.error?'bad':'ok');
+   val.textContent=r.error?'✗ '+r.error:`✓ ${r.items} questions · ${r.points} points · `+Object.entries(r.types).map(([k,v])=>`${v} ${TL[k]||k}`).join(', ')+(r.dropped?` · ${r.dropped} repeated question(s) will be left out`:'')+(r.nokey?` · ${r.nokey} without an answer key (upload it later from the exam card)`:'');
+   if(!r.error)ic.max=r.items}catch(x){create.disabled=true;val.className='val bad';val.textContent='✗ '+x.message}}
+ ta.oninput=()=>{clearTimeout(timer);timer=setTimeout(check,350)};
+ if(PREFILL&&!g){ta.value=PREFILL.csv;t.value=PREFILL.title||'';PREFILL=null;check()}
+ file.onchange=async()=>{if(file.files[0]){ta.value=await file.files[0].text();check()}};
+ const tpl=h('button',{type:'button',class:'g sm',onclick:()=>{const a=h('a',{href:URL.createObjectURL(new Blob(['﻿'+SAMPLE],{type:'text/csv'})),download:'exam_template.csv'});a.click()}},'Download template');
+ const ts=v=>v?new Date(v).getTime():0;
+ const csvBlock=[
+     h('div',{class:'bar'},file,tpl),ta,val,
+     h('details',{class:'g'},h('summary',{},'How to write each question type'),h('table',{},h('thead',{},h('tr',{},h('th',{},'type'),h('th',{},'choices (A–J)'),h('th',{},'answer column'))),h('tbody',{},
+      ...[['mcq','2–10 choices','one letter, e.g. B'],['tf','—','T or F'],['msq','2–10 choices','letters, e.g. "A,C"'],['short','—','accepted answers separated by |'],['enum','—','entries separated by ; (spellings by |)'],
+          ['numeric','—','number, or number±tolerance (9.8±0.1)'],['match','pairs written Left :: Right in A–E','leave empty'],['essay','—','optional marking note, marked by hand']].map(r=>r[0]=='essay'?r:[r[0],r[1],r[2]+(r[0]=='match'?'':' (may be left blank; upload the key later)')]).map(r=>h('tr',{},...r.map(c=>h('td',{},c))))))),
+     h('p',{class:'mut'},'Optional columns: points, topic, outcome, bloom, difficulty. Columns are found by their header name, so this is the same format as the Exam Builder CSV.'),
+     h('div',{class:'bar'},h('button',{type:'button',class:'g sm',onclick:()=>{ta.value=SAMPLE;check()}},'Load sample'))];
+ M.replaceChildren(head(g?'Edit exam':'New exam',g?'The link, results and answer key stay as they are.':'Fill in the details, set the rules, then add your questions.',h('a',{class:'btn g',href:'#/exams'},'Cancel')),
+  h('form',{onsubmit:async ev=>{ev.preventDefault();err.textContent='';
+    if(g&&ta.value.trim()&&!await ask('Replace all questions? The current questions and their answer key will be removed.','Replace'))return;
+    create.disabled=true;
+    try{const body={title:t.value,school:sc.value,minutes:mn.value,code:cd.value,shuffle:sh.checked,showScore:ss.checked,fullscreen:fs.checked,camera:cam.checked,cameraMode:cmode.value,cameraRequired:creq.checked,selfie:sf.checked,talking:tk.checked,autoSubmit:au.checked,recordAudio:tk.checked&&ra.checked,strikeLimit:sk.value,awaySeconds:aw.value,itemCount:ic.value,subject:subIn.value,openAt:ts(oa.value),closeAt:ts(ca.value),csv:ta.value};
+     if(g){await api('exam_save',Object.assign(body,{id,rev:g.rev,items:g.items}));toast('Changes saved');location.hash='#/exams';return}
+     const r=await api('create',body);toast(`Exam created with ${r.items} questions`);location.hash='#/exams'}catch(x){err.textContent=x.message;create.disabled=false}}},
+   h('div',{class:'card'},h('h2',{},'1 · Details'),h('div',{class:'cols'},fld('Exam title',t),fld('Subject',subIn,'Only students on this subject can start it.'),subDl,fld('School / subtitle (optional)',sc),fld('Time limit (minutes)',mn),fld('Access code (optional)',cd,'Students must type it to start.'))),
+   h('div',{class:'card'},h('h2',{},'2 · Rules'),
+     tick(sh,'Randomize question and choice order','Every student gets a different order.'),tick(ss,'Show score to the student after submitting'),
+     tick(fs,'Require full screen','Leaving full screen counts as a warning.'),
+     h('div',{class:'cols'},fld('Warnings before auto-lock',sk),fld('Seconds away that count as a warning',aw),fld('Questions per student (0 = all)',ic,'Picks a random subset from your bank.')),
+     tick(au,'Lock and submit at the warning limit','Off: students still see every warning and each one is recorded, but the exam never locks or submits early (time-up still submits).')),
+   h('div',{class:'card'},h('h2',{},'Camera proctoring (optional)'),
+     h('p',{class:'mut'},'Works only when students open the exam from your student site (see web/SETUP.md), not from the Apps Script link. No video leaves the student device; counts, the optional start photo and one photo per warning are sent. Warning photos are kept in your Google Sheet (Photos tab) until you reset the attempt or delete the exam.'),
+     tick(cam,'Camera watch','Counts when a student turns away, looks down or leaves the frame for the "seconds away" time above.'),fld('Camera mode',cmode),
+     tick(creq,'Camera required to start','Off: if the camera is denied or missing the exam still runs and the attempt is tagged "no camera".'),
+     tick(sf,'Take a photo at the start',ME.drive?'Saved to your private Google Drive (small JPEG), shown on the review screen. Students are told before it is taken.':'Not available in this build: it needs the Google Drive permission (see web/SETUP.md, optional step).'),
+     tick(tk,'Talking watch','Mouth movement only, counted for you to review; never locks an exam.'),
+     tick(ra,'Record audio when talking','Needs Talking watch. '+(ME.drive?'Saves a short (about 12 s) clip to your private Google Drive each time talking is detected; you play it on the review screen. Students are told on the start screen before they begin.':'Not available in this build: it needs the Google Drive permission (see web/SETUP.md, optional step).'))),
+   h('div',{class:'card'},h('h2',{},'3 · Schedule (optional)'),h('div',{class:'cols'},fld('Opens at',oa),fld('Closes at',ca)),h('p',{class:'mut'},'Leave empty to control it with the Open / Close button.')),
+   h('div',{class:'card'},h('h2',{},'4 · Questions'),
+     ...(g?[
+      h('p',{},g.started?`${g.started===1?'1 student has':g.started+' students have'} started. You can fix wording only, and changes reach students who start later.`:'Nobody has started. You can fix wording here or replace the whole set below.'),
+      h('p',{class:'mut'},'To change a correct answer, use Update key on the exam card.'+(g.started&&g.items.some(x=>x.type==='match')?' Matching pairs cannot be re-paired once students have started; adjust those scores by hand under Results.':'')),
+      ...wordingList(g.items).flat(),
+      g.started?null:h('details',{class:'g'},h('summary',{},'Replace all questions'),g.state==='open'?h('p',{class:'badge b-warn'},'Close the exam first.'):null,...csvBlock)]:csvBlock)),
+   err,create))}
+
+/* ---------- roster ---------- */
+const csvQ=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+/* .xlsx is a zip of XML: read the first sheet with the browser's own inflate, so no library or internet is needed */
+async function xlsxToCsv(buf){
+ const u=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder();
+ let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+ if(e<0)throw new Error('That is not a valid .xlsx file (older .xls files: save as .xlsx or .csv first).');
+ const n=dv.getUint16(e+10,true),files={};let p=dv.getUint32(e+16,true);
+ for(let i=0;i<n;i++){const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);
+  files[td.decode(u.subarray(p+46,p+46+nl)).replace(/\\/g,"/")]={m:dv.getUint16(p+10,true),c:dv.getUint32(p+20,true),o:dv.getUint32(p+42,true)};p+=46+nl+xl+cl}
+ const read=async nm=>{const f=files[nm];if(!f)return null;const s=f.o+30+dv.getUint16(f.o+26,true)+dv.getUint16(f.o+28,true),raw=u.subarray(s,s+f.c);
+  return f.m===0?td.decode(raw):await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()};
+ const sheetName=files['xl/worksheets/sheet1.xml']?'xl/worksheets/sheet1.xml':Object.keys(files).filter(k=>/^xl\/worksheets\/[^/]+\.xml$/.test(k)).sort()[0];
+ const xml=await read(sheetName);if(!xml)throw new Error('No worksheet found in that file.');
+ const dp=new DOMParser(),ssx=await read('xl/sharedStrings.xml'),
+  ss=ssx?[...dp.parseFromString(ssx,'application/xml').getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
+ const rows=[...dp.parseFromString(xml,'application/xml').getElementsByTagName('row')].map(r=>{const o=[];
+  [...r.getElementsByTagName('c')].forEach(c=>{let col=0;for(const ch of c.getAttribute('r').replace(/\d+/g,''))col=col*26+ch.charCodeAt(0)-64;
+   const t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];
+   o[col-1]=t==='s'?(ss[+v.textContent]||''):t==='inlineStr'?[...c.getElementsByTagName('t')].map(x=>x.textContent).join(''):v?v.textContent:''});
+  return Array.from(o,x=>x==null?'':String(x).trim())});
+ return rows.filter(r=>r.some(Boolean)).map(r=>r.slice(0,3).map(csvQ).join(',')).join('\n')}
+const secSel=(list,on)=>{const s=h('select',{'aria-label':'Filter by section',onchange:()=>on(s.value)},h('option',{value:''},'All sections'),
+ ...[...new Set(list.map(x=>x.section||''))].sort().map(v=>h('option',{value:v},v||'(no section)')));return s};
+async function roster(){
+ const all=await api('roster'),list=all.filter(x=>!SUBJ||x.subject===SUBJ),subs=[...new Set(all.map(x=>x.subject).filter(Boolean))].sort(),[subIn,subDl]=subjInput(subs,SUBJ),ta=h('textarea',{rows:5,class:'mono',placeholder:'2024-001, Name, Section\n2024-002, Name, Section   (paste straight from Excel / Sheets)'}),e=h('p',{role:'alert',style:'color:var(--bad);font-weight:600'});
+ const file=h('input',{type:'file',accept:'.csv,.txt,.xlsx','aria-label':'Upload a roster file',onchange:async()=>{
+  const f=file.files[0];if(!f)return;e.textContent='';
+  try{ta.value=/\.xlsx$/i.test(f.name)?await xlsxToCsv(await f.arrayBuffer()):await f.text();toast('File loaded: check the lines below, then press Save')}
+  catch(x){e.textContent=x.message}file.value=''}});
+ let sec='';const tbody=h('tbody',{}),cnt=h('p',{class:'mut'});
+ const draw=()=>{const v=list.filter(x=>sec===''||(x.section||'')===sec);cnt.textContent=`Showing ${v.length} of ${list.length}`;
+  tbody.replaceChildren(...v.map(x=>h('tr',{},h('td',{},x.sid),h('td',{},x.name),h('td',{},x.section),h('td',{},x.subject||'All subjects'),
+   h('td',{style:'text-align:right;white-space:nowrap'},h('button',{class:'g sm',onclick:ev=>editRow(ev.target.closest('tr'),x)},'Edit'),' ',h('button',{class:'d sm',onclick:async()=>{if(await ask(`Remove ${x.name} from ${x.subject||'the general roster'}?`,'Remove')){await api('roster_del',{sid:x.sid,subject:x.subject});roster()}}},'Remove')))))};
+ const editRow=(tr,x)=>{
+  const f=['sid','name','section','subject'].map((k,i)=>h('input',{type:'text',value:x[k]||'','aria-label':['ID','Name','Section','Subject (empty = all subjects)'][i],style:'width:100%'}));
+  const save=async()=>{const[a,b,c,d]=f.map(i=>i.value);try{await api('roster_edit',{sid:x.sid,subject:x.subject,newSid:a,name:b,section:c,newSubject:d});toast('Saved');roster()}catch(er){toast(er.message,true)}};
+  tr.replaceChildren(...f.map(i=>h('td',{},i)),h('td',{style:'text-align:right;white-space:nowrap'},h('button',{class:'sm',onclick:save},'Save'),' ',h('button',{class:'g sm',onclick:draw},'Cancel')));
+  tr.onkeydown=ev=>{if(ev.key==='Enter'&&ev.target.tagName==='INPUT')save();if(ev.key==='Escape')draw()};
+  f[1].focus()};
+ draw();
+ M.replaceChildren(head('Class roster',`${list.length} student${list.length===1?'':'s'}${SUBJ?' in '+SUBJ:''}`,h('a',{class:'btn g',href:'#/record'},'Score record')),
+  h('form',{class:'card',onsubmit:async ev=>{ev.preventDefault();e.textContent='';try{const r=await api('roster_add',{csv:ta.value,subject:subIn.value});toast(r.added+' student(s) saved');roster()}catch(x){e.textContent=x.message}}},
+   h('h2',{},'Add or update students'),h('p',{class:'mut'},'Pick the subject these students are enrolled in: only they can start that subject, and a student can be enrolled in several subjects. Leave the subject empty for a general roster that can take every exam. Adding an existing ID to the same subject updates it. Use initials or school IDs, not private details.'),h('p',{},h('label',{},'Subject: ',subIn),subDl),
+   h('p',{},h('label',{},'Upload Excel (.xlsx) or CSV: ',file),' columns: ID, Name, Section'),ta,h('p',{},h('button',{},'Save to roster')),e),
+  subs.length?h('div',{class:'bar'},subjSel(subs,roster)):null,
+  list.length?h('div',{},h('div',{class:'bar'},secSel(list,v=>{sec=v;draw()}),cnt),h('div',{class:'tw'},h('table',{},h('thead',{},h('tr',{},...['ID','Name','Section','Subject',''].map(x=>h('th',{},x)))),tbody))):
+  h('div',{class:'card empty'},h('h2',{},'Roster is empty'),h('p',{},'Anyone may enter any ID and name until you add students.')))}
+
+/* ---------- score record: every student x every exam ---------- */
+async function record(){
+ const d=await api('record',{subject:SUBJ}),subs=await api('subjects');let sec='';
+ const tbody=h('tbody',{}),cnt=h('p',{class:'mut'}),shown=()=>d.students.filter(s=>sec===''||(s.section||'')===sec);
+ const draw=()=>{const v=shown();cnt.textContent=`${v.length} student${v.length===1?'':'s'}`;
+  tbody.replaceChildren(...v.map(s=>h('tr',{},h('td',{},s.sid),h('td',{},s.name),h('td',{},s.section),
+   ...d.exams.map(x=>{const c=s.scores[x.id];return h('td',{},c==null?'—':c==='ip'?'in progress':c==='x'?'no sub':c+'%')}),h('td',{},s.avg==null?'—':h('b',{},s.avg+'%')))))};
+ draw();
+ const exp=()=>download('score_record'+(SUBJ?'_'+SUBJ:'')+(sec?'_'+sec:'')+'.csv',[['ID','Name','Section',...d.exams.map(x=>x.title),'Average %'],
+  ...shown().map(s=>[s.sid,s.name,s.section,...d.exams.map(x=>{const c=s.scores[x.id];return c==null?'':c==='ip'?'in progress':c==='x'?'no submission':c}),s.avg??''])]);
+ M.replaceChildren(head('Score record',`${d.exams.length} exam${d.exams.length===1?'':'s'} taken in this app`,h('a',{class:'btn g',href:'#/roster'},'Roster'),h('button',{onclick:exp},'Export CSV')),
+  subs.length?h('div',{class:'bar'},subjSel(subs,record)):null,
+  d.students.length&&d.exams.length?h('div',{},h('div',{class:'bar'},secSel(d.students,v=>{sec=v;draw()}),cnt),
+   h('div',{class:'tw'},h('table',{},h('thead',{},h('tr',{},...['ID','Name','Section',...d.exams.map(x=>x.title),'Average'].map(x=>h('th',{},x)))),tbody))):
+  h('div',{class:'card empty'},h('h2',{},'No scores yet'),h('p',{},'Scores appear here once students submit exams. A dash means the student has not taken that exam.')))}
+
+/* ---------- results ---------- */
+const integ=r=>{const b=[];if(r.locked)b.push('LOCKED');if(r.strikes)b.push(r.strikes+' warning'+(r.strikes>1?'s':''));if(r.tabs)b.push(r.tabs+' tab switch'+(r.tabs>1?'es':''));if(r.lookaways)b.push(r.lookaways+' look-away'+(r.lookaways>1?'s':''));if(r.talks)b.push(r.talks+' talking');if(/no camera/.test(r.flags||''))b.push('no camera');return b};
+async function results(id){
+ const d=await api('results',{id});
+ let q='',sec='',sort='name',mark=false;
+ const body=h('tbody'),count=h('span',{class:'mut'}),secs=[...new Set(d.rows.map(r=>r.section).filter(Boolean))].sort();
+ const todo=d.rows.reduce((a,r)=>a+r.pending,0),running=d.rows.filter(r=>r.status==='in progress').length;
+ function draw(){
+  let rows=d.rows.filter(r=>(!q||(r.name+' '+r.sid).toLowerCase().includes(q))&&(!sec||r.section===sec)&&(!mark||r.pending>0));
+  rows.sort(sort==='high'?(a,b)=>(b.pct??-1)-(a.pct??-1):sort==='low'?(a,b)=>(a.pct??999)-(b.pct??999):(a,b)=>a.name.localeCompare(b.name));
+  count.textContent=`${rows.length} of ${d.rows.length} shown`;
+  body.replaceChildren(...rows.map(r=>{const ib=integ(r),done=r.pct!=null;
+   return h('tr',{},h('td',{},r.name,h('small',{},r.sid)),h('td',{},r.section||'—'),
+    h('td',{},h('span',{class:'badge '+(r.locked?'b-bad':done?'b-ok':'b-warn')},r.status),r.late?h('small',{style:'color:var(--bad)'},'late'):null),
+    h('td',{},done?h('b',{},r.pct+'%'):'—',done?h('small',{},`${r.score} / ${r.total}`):null),
+    h('td',{},r.pending?h('span',{class:'badge b-warn'},r.pending+' essay'+(r.pending>1?'s':'')):''),
+    h('td',{title:`Away ${r.away}s${r.flags?' · '+r.flags:''}`},ib.length?h('span',{style:'display:flex;flex-wrap:wrap;gap:.25rem'},...ib.map((x,i)=>h('span',{class:'badge '+((r.locked||r.strikes)&&i===0?'b-bad':'b-warn')},x))):h('span',{class:'badge b-ok'},done?'✓ clean':'—')),
+    h('td',{},r.mins??'—'),
+    h('td',{style:'white-space:nowrap;text-align:right'},done?h('a',{class:'btn sm',href:'#/review/'+r.id},'Review'):null,' ',
+     h('button',{class:'d sm',onclick:async()=>{if(await ask(`Reset ${r.name}? Their attempt is deleted so they can retake.`,'Reset')){await api('reset',{id:r.id});toast('Attempt reset');results(id)}}},'Reset')))}))}
+ const search=h('input',{type:'text',placeholder:'Search name or ID','aria-label':'Search students',oninput:e=>{q=e.target.value.toLowerCase();draw()}}),
+  secSel=h('select',{'aria-label':'Section',onchange:e=>{sec=e.target.value;draw()}},h('option',{value:''},'All sections'),...secs.map(s=>h('option',{value:s},s))),
+  sortSel=h('select',{'aria-label':'Sort',onchange:e=>{sort=e.target.value;draw()}},h('option',{value:'name'},'Sort: name'),h('option',{value:'high'},'Sort: highest score'),h('option',{value:'low'},'Sort: lowest score')),
+  markCb=h('input',{type:'checkbox',onchange:e=>{mark=e.target.checked;draw()}});
+ const exp=()=>download(d.title+'_results.csv',[['ID','Name','Section','Status','Score','Total','Percent','Essays to mark','Tab switches','Away seconds','Warnings','Look-aways','Talks','Flags','Late','Minutes']].concat(d.rows.map(r=>[r.sid,r.name,r.section,r.status,r.score,r.total,r.pct,r.pending,r.tabs,r.away,r.strikes,r.lookaways,r.talks,r.flags,r.late?'yes':'',r.mins])));
+ const expG=async()=>{const g=await api('graded',{id});download(d.title+'_graded.csv',[g.head,...g.rows]);toast('Graded CSV saved — import it in the Workflow App')};
+ const kp=(l,v,hot)=>h('div',{class:'kpi'+(hot?' hot':'')},h('b',{},v==null?'—':v),h('span',{},l));
+ const gal=h('div',{'aria-live':'polite'}),showShots=async()=>{gal.replaceChildren(h('p',{class:'mut'},'Loading…'));try{const list=await api('photos',{exam:id}),names=new Map(d.rows.map(r=>[r.id,r.name]));const who=p=>names.get(p.resultId)||'Unknown';list.sort((a,b)=>who(a).localeCompare(who(b))||a.at-b.at);gal.replaceChildren(list.length?photoGrid(list,who):h('p',{class:'mut'},'No warning photos yet.'))}catch(e){gal.replaceChildren();toast(e.message,true)}};
+ M.replaceChildren(head(d.title,'Results',h('a',{class:'btn g',href:'#/exams'},'← Exams'),h('a',{class:'btn',href:`#/batch/${id}`},'Batch review'),h('button',{class:'g',onclick:exp},'Export results CSV'),h('button',{class:'g',onclick:expG},'Export for Workflow App')),
+  h('div',{class:'kpis'},kp('Submitted',d.n),kp('In progress',running),kp('Average',d.mean==null?null:d.mean+'%'),kp('Highest',d.high==null?null:d.high+'%'),kp('Lowest',d.low==null?null:d.low+'%'),kp('Essays to mark',todo,todo>0)),
+  h('details',{class:'card',style:'margin:1rem 0'},h('summary',{style:'cursor:pointer;font-weight:700'},'What do the Integrity badges mean?'),
+   h('ul',{class:'mut',style:'line-height:1.6'},
+    h('li',{},h('b',{},'Warning'),' – a strike the student saw on screen: left the exam tab/window for the exam’s "away seconds" or longer, exited full screen, or (strict camera mode) looked away. When warnings reach the limit the exam is ',h('b',{},'LOCKED'),' and submitted, unless the exam was created with “Lock and submit at the warning limit” off (then warnings are only recorded).'),
+    h('li',{},h('b',{},'Tab switch'),' – any time the exam lost focus, however short: another tab or app, a notification, pulling down the phone menu. Quick ones under the away-seconds limit give ',h('b',{},'no warning'),', so many tab switches with 0 warnings usually means brief glances. Check "Away seconds" (hover the badge) for the total time.'),
+    h('li',{},h('b',{},'Look-away'),' – the camera saw the student turn away, look down or leave the frame for the away-seconds limit. In "report only" mode it is just counted (a gentle on-screen reminder); in strict mode it is also a warning.'),
+    h('li',{},h('b',{},'Talking'),' – lips moved for over a second (a hint only; they were reminded on screen).'),
+    h('li',{},h('b',{},'No camera'),' – the student continued without a camera (only if the exam allows it).')),
+   h('p',{class:'mut'},'These are signals to look at, not proof. Phones and glitches can trigger them, so check the Review page before acting.')),
+  h('div',{class:'bar'},search,secSel,sortSel,h('label',{class:'tick',style:'padding:0'},markCb,'Needs marking only'),count),
+  d.rows.length?h('div',{class:'tw'},h('table',{},h('thead',{},h('tr',{},...['Student','Section','Status','Score','To mark','Integrity','Min',''].map(x=>h('th',{},x)))),body)):h('div',{class:'card empty'},h('h2',{},'No attempts yet'),h('p',{},'Results appear here as students submit.')),
+  d.missing.length?h('div',{class:'card',style:'margin-top:1rem'},h('h2',{},`Not yet taken (${d.missing.length} from the roster)`),h('p',{class:'mut'},d.missing.map(x=>`${x.name} (${x.sid})`).join(' · '))):null,
+  h('div',{class:'card',style:'margin-top:1rem'},h('h2',{},'Warning photos'),h('p',{},h('button',{class:'g',onclick:showShots},'Show / refresh photos')),gal),
+  h('div',{class:'card',style:'margin-top:1rem'},h('h2',{},'Item analysis'),h('p',{class:'mut'},'Share of students who earned full credit. Low bars (under 40%) may mean a hard, unclear or mis-keyed question.'),
+   ...d.items.map((x,i)=>h('div',{class:'ia'},h('span',{style:'white-space:pre-wrap'},`${i+1}. `,fq(x.q),' ',h('span',{class:'badge b-mut'},TL[x.type]||x.type)),
+     x.pct==null?h('span',{class:'mut'},x.type==='essay'?'not marked yet':'—'):h('div',{class:'pbar',title:x.pct+'%'},h('i',{class:x.pct<40?'low':'',style:`width:${x.pct}%`})),h('b',{},x.pct==null?'':x.pct+'%')))));
+ draw()}
+
+const clipList=(id,list)=>h('div',{},...list.map(c=>{const t=new Date(c.at).toLocaleTimeString(),a=h('audio',{controls:true,preload:'none','aria-label':'Talking clip at '+t}),b=h('button',{class:'g sm'},'Load clip');b.onclick=async()=>{b.disabled=true;try{const r=await api('clip',{id,at:c.at});if(!r.dataUri)throw new Error('Clip not available.');a.src=r.dataUri;b.remove();a.play().catch(()=>{})}catch(e){b.disabled=false;toast(e.message,true)}};return h('div',{style:'display:flex;gap:.8rem;align-items:center;padding:.3rem 0;border-top:1px solid var(--line)'},h('span',{class:'mut',style:'min-width:6rem'},t),h('span',{},'talking'),b,a)}));
+const photoGrid=(list,who)=>h('div',{style:'display:flex;gap:.8rem;flex-wrap:wrap'},...list.map(p=>{const t=new Date(p.at).toLocaleTimeString(),n=who?who(p)+' · ':'';return h('figure',{style:'margin:0;max-width:240px'},h('img',{src:p.dataUri,alt:`Camera photo of ${n}${t}: ${p.why}`,style:'width:240px;border-radius:8px'}),h('figcaption',{class:'mut'},`${n}${t} · ${p.why}`))}));
+
+/* incident timeline: student events (seconds from the exam start) and warning photos, merged by clock time */
+/*TL*/const TLK={away:'Left the exam',alt:'Switched app (Alt-Tab)',copy:'Copy blocked',paste:'Paste blocked',print:'Print attempt',fs:'Left full screen',look:'Looked away from the screen',talk:'Talking detected'};
+const tlRows=(evs,started,photos)=>{const r=[];(evs||[]).forEach(e=>{if(!TLK[e.k])return;r.push({at:started+e.t*1000,el:e.t,text:e.k==='away'&&e.d!=null?'Left the exam for '+e.d+'s':TLK[e.k]})});
+ (photos||[]).forEach(p=>r.push({at:p.at,el:Math.max(0,Math.round((p.at-started)/1000)),text:'Warning photo: '+p.why,photo:p}));return r.sort((a,b)=>a.at-b.at)}/*/TL*/
+const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+const timeline=(d,photos)=>{const rows=tlRows(d.events,d.started,photos);if(!rows.length)return null;
+ return h('div',{class:'card'},h('h2',{},'Incident timeline ('+rows.length+')'),
+  h('p',{class:'mut'},'What the exam page observed, in order. It cannot detect screenshots. Student times come from the student device clock and photo times from the server, so they can differ by a few seconds.'),
+  h('ol',{style:'list-style:none;margin:0;padding:0'},...rows.map(r=>h('li',{style:'display:flex;gap:.8rem;align-items:center;padding:.3rem 0;border-top:1px solid var(--line)'},
+   h('span',{class:'mut',style:'min-width:9.5rem'},new Date(r.at).toLocaleTimeString()+' (+'+mmss(r.el)+')'),h('span',{},r.text),
+   r.photo?h('img',{src:r.photo.dataUri,alt:'Camera photo at '+new Date(r.at).toLocaleTimeString()+': '+r.photo.why,style:'width:72px;border-radius:6px'}):null))))};
+
+/* ---------- review / mark ---------- */
+async function review(id){
+ const d=await api('review',{id}),tot=h('b',{},`${d.score} / ${d.total}`),ib=integ(d);
+ const nav=(rid,l)=>rid?h('a',{class:'btn g sm',href:'#/review/'+rid},l):h('span',{class:'btn g sm',style:'opacity:.4'},l);
+ const pic=h('img',{alt:`Photo of ${d.name} taken when the exam started`,style:'width:96px;border-radius:8px;display:none'});
+ if(d.hasSelfie)api('s_selfie',{id}).then(s=>{if(s.dataUri){pic.src=s.dataUri;pic.style.display='block'}}).catch(()=>{});
+ const shots=h('div',{class:'card',style:'display:none'}),tl=h('div',{});
+ api('photos',{id}).then(list=>{tl.append(timeline(d,list)||'');if(!list.length)return;shots.style.display='';shots.append(h('h2',{},`Warning photos (${list.length})`),photoGrid(list))}).catch(e=>{tl.append(timeline(d,[])||'');toast(e.message,true)});
+ const clips=h('div',{class:'card',style:'display:none'});
+ api('clips',{id}).then(list=>{if(!list.length)return;clips.style.display='';clips.append(h('h2',{},`Talking clips (${list.length})`),clipList(id,list))}).catch(()=>{});
+ M.replaceChildren(h('div',{class:'stick'},head(d.name,`${d.sid}${d.section?' · '+d.section:''} · ${d.exam}`,nav(d.prev,'← Previous'),h('span',{class:'chip'},`${d.pos} of ${d.count}`),nav(d.next,'Next →'),h('a',{class:'btn g sm',href:'#/results/'+d.exam_id},'All results')),
+   h('div',{class:'card',style:'margin:0;display:flex;gap:1.2rem;flex-wrap:wrap;align-items:center'},pic,h('div',{},'Score ',h('span',{style:'font-size:1.5rem'},tot)),
+    h('div',{class:'chips'},d.late?h('span',{class:'badge b-bad'},'late'):null,...ib.map(x=>h('span',{class:'badge b-warn'},x)),d.away?h('span',{class:'chip'},`away ${d.away}s`):null,d.flags?h('span',{class:'chip'},d.flags):null,!ib.length&&!d.late?h('span',{class:'badge b-ok'},'✓ clean'):null))),
+  tl,shots,clips,...d.items.map((x,n)=>{
+   const inp=h('input',{type:'number',min:0,max:x.pts,step:0.25,value:x.earned,'aria-label':`Points for question ${n+1}`}),msg=h('span',{class:'mut'});
+   const st=v=>v>=x.pts?'full':v>0?'part':'zero',card=h('div',{class:'card item '+(x.type==='essay'&&!x.reviewed?'need':st(x.earned))});
+   const save=async()=>{try{const r=await api('score',{id,qid:x.qid,pts:inp.value});tot.textContent=`${r.score} / ${r.total}`;card.className='card item '+st(+inp.value);msg.textContent='Saved ✓';toast('Saved')}catch(e){msg.textContent='';toast(e.message,true)}};
+   card.append(x.passage?h('div',{class:'card',style:'white-space:pre-wrap;background:var(--bg)'},fq(x.passage)):null,h('h3',{style:'white-space:pre-wrap'},`${n+1}. `,fq(x.q),' ',h('span',{class:'badge b-mut'},TL[x.type]||x.type),' ',h('span',{class:'badge b-mut'},`${x.pts} pt${x.pts==1?'':'s'}`),x.type==='essay'&&!x.reviewed?h('span',{class:'badge b-warn',style:'margin-left:.4rem'},'needs marking'):null),
+    h('div',{class:'two'},h('div',{class:'box'},h('small',{},'Student answer'),x.given||h('span',{class:'mut'},'(blank)')),h('div',{class:'box'},h('small',{},x.type==='essay'?'Marking note':'Answer key'),x.key||h('span',{class:'mut'},'—'))),
+    h('div',{class:'mark'},h('label',{},'Points '),inp,h('span',{class:'mut'},`of ${x.pts}`),h('button',{class:'g sm',onclick:()=>{inp.value=0}},'0'),h('button',{class:'g sm',onclick:()=>{inp.value=x.pts/2}},'Half'),h('button',{class:'g sm',onclick:()=>{inp.value=x.pts}},'Full'),h('button',{class:'sm',onclick:save},'Save'),msg));
+   return card}))}
+
+/* ---------- account + administrator ---------- */
+function account(){
+ const o=h('input',{type:'password',autocomplete:'current-password',required:true}),n=h('input',{type:'password',autocomplete:'new-password',required:true,minLength:8}),e=h('p',{role:'alert',style:'color:var(--bad);font-weight:600'});
+ const fld=(l,el)=>h('label',{class:'fld',style:'margin-bottom:.8rem'},h('span',{},l),el);
+ M.replaceChildren(head('Account',`${ME.name} · ${ME.user}`),
+  h('div',{class:'card share'},h('div',{},h('b',{},'Your class link'),h('p',{class:'mut'},'Share this with your students. It lists your open exams.')),linkRow('Class link',classLink())),
+  (()=>{const s=h('input',{type:'text',value:ME.site||'',placeholder:'Your student site address, starting with https',autocomplete:'off',maxLength:200,'aria-label':'Student site address'}),m=h('p',{role:'alert',style:'color:var(--bad);font-weight:600'});
+   return h('form',{class:'card',style:'max-width:520px',onsubmit:async ev=>{ev.preventDefault();m.textContent='';try{ME.site=(await api('site',{site:s.value})).site;s.value=ME.site;toast(ME.site?'Student site saved: share links now use it':'Student site cleared');account()}catch(x){m.textContent=x.message}}},
+    h('h2',{},'Student site (for camera exams)'),h('p',{class:'mut'},'The https address of your student site (see web/SETUP.md). When set, the class link and every exam link use it, so the camera works. Leave empty to keep using the Apps Script link (camera exams will not run there).'),
+    fld('Student site address',s),h('button',{},'Save'),m)})(),
+  h('form',{class:'card',style:'max-width:420px',onsubmit:async ev=>{ev.preventDefault();e.textContent='';try{await api('password',{old:o.value,password:n.value});o.value=n.value='';toast('Password changed')}catch(x){e.textContent=x.message}}},
+   h('h2',{},'Change password'),fld('Current password',o),fld('New password (8+ characters)',n),h('button',{},'Change password'),e))}
+async function admin(){
+ if(ME.role!=='admin')return exams();
+ const [inv,list]=await Promise.all([api('invite'),api('teachers')]),code=h('input',{type:'text',value:inv.code,autocomplete:'off',maxLength:40,'aria-label':'Invite code'});
+ M.replaceChildren(head('Administrator','Control who can create a teacher account.'),
+  h('div',{class:'card'},h('h2',{},'Invite code'),h('p',{class:'mut'},'New teachers need this code to sign up. Leave it empty to close sign-up.'),
+   h('div',{class:'copy'},code,h('button',{onclick:async()=>{const r=await api('invite',{code:code.value});toast(r.code?'Invite code saved':'Sign-up closed')}},'Save'))),
+  h('div',{class:'tw'},h('table',{},h('thead',{},h('tr',{},...['Name','Username','Role','Exams','Set a temporary password',''].map(x=>h('th',{},x)))),
+   h('tbody',{},...list.map(t=>{const p=h('input',{type:'password',placeholder:'8+ characters',autocomplete:'new-password','aria-label':'Temporary password for '+t.name,style:'max-width:200px'});
+    return h('tr',{},h('td',{},t.name),h('td',{},t.user),h('td',{},t.role),h('td',{},t.exams),
+     h('td',{},h('div',{class:'bar',style:'margin:0'},p,h('button',{class:'g sm',onclick:async()=>{try{await api('reset_pw',{id:t.id,password:p.value});p.value='';toast('Password reset for '+t.name)}catch(x){toast(x.message,true)}}},'Reset'))),h('td',{},t.role==='admin'?null:h('button',{class:'d sm',onclick:async()=>{if(await ask(`Delete ${t.name} (${t.user}) and ALL their exams, results, roster and bank? This cannot be undone.`,'Delete')){try{await api('delete_teacher',{id:t.id});toast('Account deleted');admin()}catch(x){toast(x.message,true)}}}},'Delete')))})))))}
+
+/* ---------- batch review: same identification answers grouped, accept/reject in one click ---------- */
+async function batch(id){
+ const d=await api('batch',{id});
+ const card=it=>{const boxes=it.groups.map(g=>h('input',{type:'checkbox','aria-label':'Select '+g.text}));
+  const act=ok=>async()=>{const texts=it.groups.filter((g,k)=>boxes[k].checked).map(g=>g.text);
+   try{const r=await api('batch_accept',{id,qid:it.qid,texts,ok});toast(`${ok?'Accepted':'Rejected'} ${texts.length} answer(s) · ${r.regraded} submission(s) regraded`);batch(id)}catch(e){toast(e.message,true)}};
+  return h('div',{class:'card',style:'margin-bottom:1rem'},h('h2',{},`${it.qid+1}. ${it.q}`),
+   h('p',{class:'mut'},`Worth ${it.pts} pt · Key: ${it.nokey?'(none yet)':it.key} · Rejected answers are remembered: the same answer from later students is marked wrong immediately.`),
+   h('div',{class:'tw'},h('table',{},h('thead',{},h('tr',{},...['','Answer','Students','Status'].map(x=>h('th',{},x)))),
+    h('tbody',{},...it.groups.map((g,k)=>h('tr',{},h('td',{},boxes[k]),h('td',{},g.text),h('td',{},g.n),h('td',{},h('span',{class:'badge '+(g.st==='accepted'?'b-ok':g.st==='rejected'?'b-bad':'b-warn')},g.st==='new'?'not reviewed':g.st))))))),
+   h('div',{class:'bar'},h('button',{onclick:act(true)},'Accept selected'),h('button',{class:'g',onclick:act(false)},'Reject selected')))};
+ M.replaceChildren(head(d.title,'Batch review · identification answers (case, accents and punctuation are ignored)',h('a',{class:'btn g',href:`#/results/${id}`},'← Students'),h('a',{class:'btn',href:`#/batch/${id}`},'Batch review')),
+  d.items.length?h('div',{},...d.items.map(card)):h('div',{class:'card empty'},h('h2',{},'Nothing to review'),h('p',{},'Identification answers appear here once students submit.')))}
+
+/* ---------- router ---------- */
+async function route(){
+ if(!TOKEN||!ME)return;
+ const [,v='exams',id]=(location.hash||'#/exams').slice(1).split('/');
+ document.querySelectorAll('.side a.n').forEach(a=>a.classList.toggle('on',a.dataset.v===(v==='new'||v==='edit'||v==='results'||v==='review'||v==='batch'?'exams':v)));
+ try{await({exams,new:()=>newExam(),edit:newExam,roster,record,results,review,batch,builder,account,admin}[v]||exams)(id);window.scrollTo(0,0)}
+ catch(e){if(TOKEN)M.replaceChildren(h('div',{class:'card'},h('h2',{},'Something went wrong'),h('p',{},e.message),h('a',{class:'btn',href:'#/exams'},'Back to exams')))}
+}
+addEventListener('hashchange',route);
+TOKEN?start():login();
+</script>
+<script>{const out=logout;logout=(...a)=>{/* pressed, not expired: the class lists kept for attendance go too, as at the sign-out of the class records */if(!a[0])try{const me='att-class-'+TOKEN.split('.')[0]+'-';Object.keys(localStorage).filter(k=>k.startsWith(me)).forEach(k=>localStorage.removeItem(k))}catch(_){}out(...a)}}document.querySelector('.side .brand').after(Object.assign(document.createElement('a'),{className:'n',href:'./',textContent:'Class records'}))</script></body></html>
