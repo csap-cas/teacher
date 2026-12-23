@@ -430,7 +430,9 @@ const $=s=>document.querySelector(s),M=$('#m');
 // views pass null for absent sections; the browser would print them as the text "null"
 M.replaceChildren=(...k)=>Element.prototype.replaceChildren.call(M,...k.filter(x=>x!=null&&x!==false));
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(v==null||v===false)continue;if(n==='class')e.className=v;else if(n==='style')e.style.cssText=v;else if(n in e)e[n]=v;else e.setAttribute(n,v===true?'':v)}e.append(...k.flat().filter(x=>x!=null&&x!==false));return e};
-let TOKEN='',ME=null,PREFILL=null,SUBJ='';/* SUBJ = the subject the teacher is working in; shared by Exams, Roster and Scores */try{TOKEN=sessionStorage.getItem('oec_t')||''}catch(_){}
+let TOKEN='',ME=null,PREFILL=null,SUBJ='';/* SUBJ = the subject whose exams are listed */
+let RECORDS='./';/* address of the class records; only the teacher site has them, so it fills this in */
+try{TOKEN=sessionStorage.getItem('oec_t')||''}catch(_){}
 /* every server call goes through one function; a 401 sends the teacher back to the login screen */
 const api=(name,body)=>new Promise((res,rej)=>{
  if(!window.google||!google.script)return rej(new Error('Open this page from the web app link.'));
@@ -483,14 +485,12 @@ async function login(msg=''){
 async function start(){
  try{ME=await api('me')}catch(x){return login(x.message)}
  document.body.classList.remove('out');
- $('#nav').replaceChildren(...[['exams','Exams'],['builder','Builder'],['roster','Roster'],['record','Scores'],['account','Account'],...(ME.role==='admin'?[['admin','Admin']]:[])].map(([v,l])=>h('a',{class:'n','data-v':v,href:'#/'+v},l)));
+ $('#nav').replaceChildren(...[['exams','Exams'],['builder','Builder'],['account','Account'],...(ME.role==='admin'?[['admin','Admin']]:[])].map(([v,l])=>h('a',{class:'n','data-v':v,href:'#/'+v},l)));
  $('#foot').replaceChildren(h('b',{},ME.name),ME.role==='admin'?'Administrator':'Teacher',h('button',{onclick:()=>logout()},'Log out'));
  route()}
 
-/* ---------- subjects: exams and rosters are kept apart per subject ---------- */
+/* ---------- subjects: an exam has the subject of its class ---------- */
 const subjSel=(subs,on)=>{const s=h('select',{'aria-label':'Filter by subject',onchange:()=>{SUBJ=s.value;on()}},h('option',{value:''},'All subjects'),...subs.map(v=>h('option',{value:v,selected:v===SUBJ},v)));return s};
-const subjInput=(subs,val)=>{const i=h('input',{type:'text',maxLength:60,value:val||'',placeholder:'e.g. Organic Chemistry (leave empty for none)'}),id='subj'+Math.random().toString(36).slice(2);
- i.setAttribute('list',id);return[i,h('datalist',{id},...subs.map(v=>h('option',{value:v})))]};
 /* ---------- exams ---------- */
 const BADGE={open:'Open',closed:'Closed',scheduled:'Scheduled',ended:'Ended'};
 async function exams(){
@@ -500,15 +500,14 @@ async function exams(){
   subs.length?h('div',{class:'bar'},subjSel(subs,exams),h('p',{class:'mut'},`Showing ${list.length} of ${all.length}`)):null,
   list.length?h('div',{class:'grid'},...list.map(x=>h('div',{class:'card ex'},
     h('div',{style:'display:flex;justify-content:space-between;gap:.6rem;align-items:flex-start'},h('div',{},h('h3',{},x.title),x.school?h('div',{class:'mut'},x.school):null),h('span',{class:'badge b-'+x.state},BADGE[x.state])),
-    h('div',{class:'chips'},h('span',{class:'chip'},x.subject||'No subject'),h('span',{class:'chip'},x.minutes+' min'),h('span',{class:'chip'},x.items+' items'),x.code?h('span',{class:'chip'},'Code: '+x.code):null,
+    h('div',{class:'chips'},...x.classes.map(c=>h('span',{class:'chip'},c)),h('span',{class:'chip'},x.minutes+' min'),h('span',{class:'chip'},x.items+' items'),x.code?h('span',{class:'chip'},'Code: '+x.code):null,
       x.openAt?h('span',{class:'chip'},'Opens '+dt(x.openAt)):null,x.closeAt?h('span',{class:'chip'},'Closes '+dt(x.closeAt)):null),
-    x.enrolled?null:h('p',{class:'badge b-warn',style:'display:block;white-space:normal'},'No roster for this exam: anyone with the link can enter. Add students under Roster.'),
+    x.dest?null:h('p',{class:'badge b-warn',style:'display:block;white-space:normal'},'Choose a class first: students cannot start this exam. ',h('a',{href:'#/edit/'+x.id},'Edit')),
     (x.camera||x.selfie||x.talking)&&!ME.site?h('p',{class:'badge b-warn',style:'display:block;white-space:normal'},'Camera exam: students must use your student site link. Set it under Account, or the camera will not run.'):null,
     h('div',{class:'stats'},h('div',{},h('b',{},x.done),'submitted'),h('div',{},h('b',{},x.running),'in progress'),h('div',{},h('b',{},x.avg==null?'—':x.avg+'%'),'average')),
     h('div',{class:'acts'},h('a',{class:'btn',href:'#/results/'+x.id},'Results'),h('a',{class:'btn g',href:'#/edit/'+x.id},'Edit'),
       x.state!=='ended'?h('button',{class:'g',onclick:async()=>{await api('toggle',{id:x.id});toast(x.state==='closed'?'Exam opened':'Exam closed');exams()}},x.state==='closed'?'Open':'Close'):null,
       h('button',{class:x.nk?'':'g',title:'Upload lines like "1, B", "2, T", "3, photosynthesis | photo-synthesis"',onclick:()=>keyUp(x)},x.nk?`Upload answer key (${x.nk} missing)`:'Update key'),
-      h('select',{'aria-label':'Subject of '+x.title,onchange:async ev=>{try{await api('set_subject',{id:x.id,subject:ev.target.value});toast('Subject saved');exams()}catch(e){toast(e.message,true)}}},h('option',{value:''},'No subject'),...subs.map(v=>h('option',{value:v,selected:v===x.subject},v))),
       h('button',{class:'g',disabled:!base(),onclick:()=>copyText(examLink(x.pid))},'Copy link'),
       h('button',{class:'d',onclick:async()=>{if(await ask(`Delete "${x.title}" and ALL its results? This cannot be undone.`,'Delete')){await api('delete',{id:x.id});toast('Exam deleted');exams()}}},'Delete'))))):
   h('div',{class:'card empty'},h('h2',{},'No exams yet'),h('p',{},'Create your first exam from a CSV of questions, or build one in the Builder.'),h('a',{class:'btn',href:'#/new'},'+ New exam')))}
@@ -548,10 +547,29 @@ function wordingList(items){
     box(x.q,n+' text',v=>{x.q=v},2),
     x.fixed?null:(x.choices||[]).map((c,k)=>row('ABCDEFGHIJ'[k],box(c,`${n}, choice ${'ABCDEFGHIJ'[k]}`,v=>{x.choices[k]=v}))),
     (x.lefts||[]).map((l,k)=>row(k+1,box(l,`${n}, pair ${k+1} left`,v=>{x.lefts[k]=v}),h('span',{'aria-hidden':'true'},'→'),box(x.rights[k],`${n}, pair ${k+1} right`,v=>{x.rights[k]=v}))))]})}
+/*dest*/
+/* where an exam's scores go: classes, term and column. read() gives null when no class is ticked */
+function destBox(classes,dest){
+ const fld=(l,el)=>h('label',{class:'fld'},h('span',{},l),el),opt=(value,text)=>h('option',{value},text);
+ const boxes=classes.map(c=>h('input',{type:'checkbox',value:c.id,checked:!!dest&&dest.classes.includes(c.id)}));
+ const term=h('select',{},opt('','Choose…'),opt('prelim','Prelim'),opt('midterm','Midterm'),opt('semi','Semi-final'),opt('final','Final'));
+ const col=h('select',{},opt('','Choose…'),...[['Class standing','CDEFG'],['Performance task','LMN'],['Major exam','S']].map(([label,keys])=>h('optgroup',{label},...[...keys].map(k=>opt(k,'Column '+k)))));
+ if(dest){term.value=dest.term;col.value=dest.col}
+ const el=h('fieldset',{style:'border:1px solid var(--line);border-radius:10px;margin:.9rem 0 0;padding:.6rem .9rem'},h('legend',{},h('b',{},'Where do the scores go?')),
+  classes.length?[...classes.map((c,i)=>h('label',{class:'tick'},boxes[i],h('span',{},c.subject+' '+c.section+(c.sem?' ('+c.sem+')':'')))),
+   h('div',{class:'cols'},fld('Term',term),fld('Column',col)),h('small',{class:'mut'},'Only students of these classes can start the exam.')]
+  :h('p',{},'No official class yet. Import a class record and make it official first.'));
+ return{el,read(){
+  const ids=boxes.filter(b=>b.checked).map(b=>b.value);
+  if(!ids.length)return null;
+  if(!term.value||!col.value)throw new Error('Choose the term and the column.');
+  return{classes:ids,term:term.value,col:col.value}}}}
+/*/dest*/
 /* one form for both pages: no id = New exam, an id = Edit exam */
 async function newExam(id){
  const g=id?await api('exam_get',{id}):null;
- const subs=await api('subjects'),[subIn,subDl]=subjInput(subs,g?g.subject:SUBJ);
+ const box=destBox((await api('g_classes')).filter(c=>c.state==='official'),g&&g.dest),moved=h('p',{class:'mut',hidden:true},'Scores that were saved before stay where they are.');
+ if(g&&g.dest)box.el.onchange=()=>{moved.hidden=false};
  const fld=(l,el,hint)=>h('label',{class:'fld'},h('span',{},l),el,hint?h('small',{class:'mut'},hint):null);
  const tick=(el,label,hint)=>h('label',{class:'tick'},el,h('span',{},h('b',{},label),hint?h('small',{class:'mut',style:'display:block'},hint):null));
  const t=h('input',{type:'text',required:true,maxLength:120}),sc=h('input',{type:'text',maxLength:120}),mn=h('input',{type:'number',value:30,min:1,max:600}),cd=h('input',{type:'text',autocomplete:'off'}),
@@ -586,10 +604,10 @@ async function newExam(id){
   h('form',{onsubmit:async ev=>{ev.preventDefault();err.textContent='';
     if(g&&ta.value.trim()&&!await ask('Replace all questions? The current questions and their answer key will be removed.','Replace'))return;
     create.disabled=true;
-    try{const body={title:t.value,school:sc.value,minutes:mn.value,code:cd.value,shuffle:sh.checked,showScore:ss.checked,fullscreen:fs.checked,camera:cam.checked,cameraMode:cmode.value,cameraRequired:creq.checked,selfie:sf.checked,talking:tk.checked,autoSubmit:au.checked,recordAudio:tk.checked&&ra.checked,strikeLimit:sk.value,awaySeconds:aw.value,itemCount:ic.value,subject:subIn.value,openAt:ts(oa.value),closeAt:ts(ca.value),csv:ta.value};
+    try{const body={title:t.value,school:sc.value,minutes:mn.value,code:cd.value,shuffle:sh.checked,showScore:ss.checked,fullscreen:fs.checked,camera:cam.checked,cameraMode:cmode.value,cameraRequired:creq.checked,selfie:sf.checked,talking:tk.checked,autoSubmit:au.checked,recordAudio:tk.checked&&ra.checked,strikeLimit:sk.value,awaySeconds:aw.value,itemCount:ic.value,dest:box.read(),openAt:ts(oa.value),closeAt:ts(ca.value),csv:ta.value};
      if(g){await api('exam_save',Object.assign(body,{id,rev:g.rev,items:g.items}));toast('Changes saved');location.hash='#/exams';return}
      const r=await api('create',body);toast(`Exam created with ${r.items} questions`);location.hash='#/exams'}catch(x){err.textContent=x.message;create.disabled=false}}},
-   h('div',{class:'card'},h('h2',{},'1 · Details'),h('div',{class:'cols'},fld('Exam title',t),fld('Subject',subIn,'Only students on this subject can start it.'),subDl,fld('School / subtitle (optional)',sc),fld('Time limit (minutes)',mn),fld('Access code (optional)',cd,'Students must type it to start.'))),
+   h('div',{class:'card'},h('h2',{},'1 · Details'),h('div',{class:'cols'},fld('Exam title',t),fld('School / subtitle (optional)',sc),fld('Time limit (minutes)',mn),fld('Access code (optional)',cd,'Students must type it to start.')),box.el,moved),
    h('div',{class:'card'},h('h2',{},'2 · Rules'),
      tick(sh,'Randomize question and choice order','Every student gets a different order.'),tick(ss,'Show score to the student after submitting'),
      tick(fs,'Require full screen','Leaving full screen counts as a warning.'),
@@ -610,71 +628,6 @@ async function newExam(id){
       ...wordingList(g.items).flat(),
       g.started?null:h('details',{class:'g'},h('summary',{},'Replace all questions'),g.state==='open'?h('p',{class:'badge b-warn'},'Close the exam first.'):null,...csvBlock)]:csvBlock)),
    err,create))}
-
-/* ---------- roster ---------- */
-const csvQ=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
-/* .xlsx is a zip of XML: read the first sheet with the browser's own inflate, so no library or internet is needed */
-async function xlsxToCsv(buf){
- const u=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder();
- let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
- if(e<0)throw new Error('That is not a valid .xlsx file (older .xls files: save as .xlsx or .csv first).');
- const n=dv.getUint16(e+10,true),files={};let p=dv.getUint32(e+16,true);
- for(let i=0;i<n;i++){const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);
-  files[td.decode(u.subarray(p+46,p+46+nl)).replace(/\\/g,"/")]={m:dv.getUint16(p+10,true),c:dv.getUint32(p+20,true),o:dv.getUint32(p+42,true)};p+=46+nl+xl+cl}
- const read=async nm=>{const f=files[nm];if(!f)return null;const s=f.o+30+dv.getUint16(f.o+26,true)+dv.getUint16(f.o+28,true),raw=u.subarray(s,s+f.c);
-  return f.m===0?td.decode(raw):await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()};
- const sheetName=files['xl/worksheets/sheet1.xml']?'xl/worksheets/sheet1.xml':Object.keys(files).filter(k=>/^xl\/worksheets\/[^/]+\.xml$/.test(k)).sort()[0];
- const xml=await read(sheetName);if(!xml)throw new Error('No worksheet found in that file.');
- const dp=new DOMParser(),ssx=await read('xl/sharedStrings.xml'),
-  ss=ssx?[...dp.parseFromString(ssx,'application/xml').getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
- const rows=[...dp.parseFromString(xml,'application/xml').getElementsByTagName('row')].map(r=>{const o=[];
-  [...r.getElementsByTagName('c')].forEach(c=>{let col=0;for(const ch of c.getAttribute('r').replace(/\d+/g,''))col=col*26+ch.charCodeAt(0)-64;
-   const t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];
-   o[col-1]=t==='s'?(ss[+v.textContent]||''):t==='inlineStr'?[...c.getElementsByTagName('t')].map(x=>x.textContent).join(''):v?v.textContent:''});
-  return Array.from(o,x=>x==null?'':String(x).trim())});
- return rows.filter(r=>r.some(Boolean)).map(r=>r.slice(0,3).map(csvQ).join(',')).join('\n')}
-const secSel=(list,on)=>{const s=h('select',{'aria-label':'Filter by section',onchange:()=>on(s.value)},h('option',{value:''},'All sections'),
- ...[...new Set(list.map(x=>x.section||''))].sort().map(v=>h('option',{value:v},v||'(no section)')));return s};
-async function roster(){
- const all=await api('roster'),list=all.filter(x=>!SUBJ||x.subject===SUBJ),subs=[...new Set(all.map(x=>x.subject).filter(Boolean))].sort(),[subIn,subDl]=subjInput(subs,SUBJ),ta=h('textarea',{rows:5,class:'mono',placeholder:'2024-001, Name, Section\n2024-002, Name, Section   (paste straight from Excel / Sheets)'}),e=h('p',{role:'alert',style:'color:var(--bad);font-weight:600'});
- const file=h('input',{type:'file',accept:'.csv,.txt,.xlsx','aria-label':'Upload a roster file',onchange:async()=>{
-  const f=file.files[0];if(!f)return;e.textContent='';
-  try{ta.value=/\.xlsx$/i.test(f.name)?await xlsxToCsv(await f.arrayBuffer()):await f.text();toast('File loaded: check the lines below, then press Save')}
-  catch(x){e.textContent=x.message}file.value=''}});
- let sec='';const tbody=h('tbody',{}),cnt=h('p',{class:'mut'});
- const draw=()=>{const v=list.filter(x=>sec===''||(x.section||'')===sec);cnt.textContent=`Showing ${v.length} of ${list.length}`;
-  tbody.replaceChildren(...v.map(x=>h('tr',{},h('td',{},x.sid),h('td',{},x.name),h('td',{},x.section),h('td',{},x.subject||'All subjects'),
-   h('td',{style:'text-align:right;white-space:nowrap'},h('button',{class:'g sm',onclick:ev=>editRow(ev.target.closest('tr'),x)},'Edit'),' ',h('button',{class:'d sm',onclick:async()=>{if(await ask(`Remove ${x.name} from ${x.subject||'the general roster'}?`,'Remove')){await api('roster_del',{sid:x.sid,subject:x.subject});roster()}}},'Remove')))))};
- const editRow=(tr,x)=>{
-  const f=['sid','name','section','subject'].map((k,i)=>h('input',{type:'text',value:x[k]||'','aria-label':['ID','Name','Section','Subject (empty = all subjects)'][i],style:'width:100%'}));
-  const save=async()=>{const[a,b,c,d]=f.map(i=>i.value);try{await api('roster_edit',{sid:x.sid,subject:x.subject,newSid:a,name:b,section:c,newSubject:d});toast('Saved');roster()}catch(er){toast(er.message,true)}};
-  tr.replaceChildren(...f.map(i=>h('td',{},i)),h('td',{style:'text-align:right;white-space:nowrap'},h('button',{class:'sm',onclick:save},'Save'),' ',h('button',{class:'g sm',onclick:draw},'Cancel')));
-  tr.onkeydown=ev=>{if(ev.key==='Enter'&&ev.target.tagName==='INPUT')save();if(ev.key==='Escape')draw()};
-  f[1].focus()};
- draw();
- M.replaceChildren(head('Class roster',`${list.length} student${list.length===1?'':'s'}${SUBJ?' in '+SUBJ:''}`,h('a',{class:'btn g',href:'#/record'},'Score record')),
-  h('form',{class:'card',onsubmit:async ev=>{ev.preventDefault();e.textContent='';try{const r=await api('roster_add',{csv:ta.value,subject:subIn.value});toast(r.added+' student(s) saved');roster()}catch(x){e.textContent=x.message}}},
-   h('h2',{},'Add or update students'),h('p',{class:'mut'},'Pick the subject these students are enrolled in: only they can start that subject, and a student can be enrolled in several subjects. Leave the subject empty for a general roster that can take every exam. Adding an existing ID to the same subject updates it. Use initials or school IDs, not private details.'),h('p',{},h('label',{},'Subject: ',subIn),subDl),
-   h('p',{},h('label',{},'Upload Excel (.xlsx) or CSV: ',file),' columns: ID, Name, Section'),ta,h('p',{},h('button',{},'Save to roster')),e),
-  subs.length?h('div',{class:'bar'},subjSel(subs,roster)):null,
-  list.length?h('div',{},h('div',{class:'bar'},secSel(list,v=>{sec=v;draw()}),cnt),h('div',{class:'tw'},h('table',{},h('thead',{},h('tr',{},...['ID','Name','Section','Subject',''].map(x=>h('th',{},x)))),tbody))):
-  h('div',{class:'card empty'},h('h2',{},'Roster is empty'),h('p',{},'Anyone may enter any ID and name until you add students.')))}
-
-/* ---------- score record: every student x every exam ---------- */
-async function record(){
- const d=await api('record',{subject:SUBJ}),subs=await api('subjects');let sec='';
- const tbody=h('tbody',{}),cnt=h('p',{class:'mut'}),shown=()=>d.students.filter(s=>sec===''||(s.section||'')===sec);
- const draw=()=>{const v=shown();cnt.textContent=`${v.length} student${v.length===1?'':'s'}`;
-  tbody.replaceChildren(...v.map(s=>h('tr',{},h('td',{},s.sid),h('td',{},s.name),h('td',{},s.section),
-   ...d.exams.map(x=>{const c=s.scores[x.id];return h('td',{},c==null?'—':c==='ip'?'in progress':c==='x'?'no sub':c+'%')}),h('td',{},s.avg==null?'—':h('b',{},s.avg+'%')))))};
- draw();
- const exp=()=>download('score_record'+(SUBJ?'_'+SUBJ:'')+(sec?'_'+sec:'')+'.csv',[['ID','Name','Section',...d.exams.map(x=>x.title),'Average %'],
-  ...shown().map(s=>[s.sid,s.name,s.section,...d.exams.map(x=>{const c=s.scores[x.id];return c==null?'':c==='ip'?'in progress':c==='x'?'no submission':c}),s.avg??''])]);
- M.replaceChildren(head('Score record',`${d.exams.length} exam${d.exams.length===1?'':'s'} taken in this app`,h('a',{class:'btn g',href:'#/roster'},'Roster'),h('button',{onclick:exp},'Export CSV')),
-  subs.length?h('div',{class:'bar'},subjSel(subs,record)):null,
-  d.students.length&&d.exams.length?h('div',{},h('div',{class:'bar'},secSel(d.students,v=>{sec=v;draw()}),cnt),
-   h('div',{class:'tw'},h('table',{},h('thead',{},h('tr',{},...['ID','Name','Section',...d.exams.map(x=>x.title),'Average'].map(x=>h('th',{},x)))),tbody))):
-  h('div',{class:'card empty'},h('h2',{},'No scores yet'),h('p',{},'Scores appear here once students submit exams. A dash means the student has not taken that exam.')))}
 
 /* ---------- results ---------- */
 const integ=r=>{const b=[];if(r.locked)b.push('LOCKED');if(r.strikes)b.push(r.strikes+' warning'+(r.strikes>1?'s':''));if(r.tabs)b.push(r.tabs+' tab switch'+(r.tabs>1?'es':''));if(r.lookaways)b.push(r.lookaways+' look-away'+(r.lookaways>1?'s':''));if(r.talks)b.push(r.talks+' talking');if(/no camera/.test(r.flags||''))b.push('no camera');return b};
@@ -704,7 +657,7 @@ async function results(id){
  const expG=async()=>{const g=await api('graded',{id});download(d.title+'_graded.csv',[g.head,...g.rows]);toast('Graded CSV saved — import it in the Workflow App')};
  const kp=(l,v,hot)=>h('div',{class:'kpi'+(hot?' hot':'')},h('b',{},v==null?'—':v),h('span',{},l));
  const gal=h('div',{'aria-live':'polite'}),showShots=async()=>{gal.replaceChildren(h('p',{class:'mut'},'Loading…'));try{const list=await api('photos',{exam:id}),names=new Map(d.rows.map(r=>[r.id,r.name]));const who=p=>names.get(p.resultId)||'Unknown';list.sort((a,b)=>who(a).localeCompare(who(b))||a.at-b.at);gal.replaceChildren(list.length?photoGrid(list,who):h('p',{class:'mut'},'No warning photos yet.'))}catch(e){gal.replaceChildren();toast(e.message,true)}};
- M.replaceChildren(head(d.title,'Results',h('a',{class:'btn g',href:'#/exams'},'← Exams'),h('a',{class:'btn',href:`#/batch/${id}`},'Batch review'),h('button',{class:'g',onclick:exp},'Export results CSV'),h('button',{class:'g',onclick:expG},'Export for Workflow App')),
+ M.replaceChildren(head(d.title,'Results',h('a',{class:'btn g',href:'#/exams'},'← Exams'),RECORDS&&d.dest?h('a',{class:'btn',href:RECORDS+'#/post/'.concat(id)},'Save scores to class record'):null,h('a',{class:'btn',href:`#/batch/${id}`},'Batch review'),h('button',{class:'g',onclick:exp},'Export results CSV'),h('button',{class:'g',onclick:expG},'Export for Workflow App')),
   h('div',{class:'kpis'},kp('Submitted',d.n),kp('In progress',running),kp('Average',d.mean==null?null:d.mean+'%'),kp('Highest',d.high==null?null:d.high+'%'),kp('Lowest',d.low==null?null:d.low+'%'),kp('Essays to mark',todo,todo>0)),
   h('details',{class:'card',style:'margin:1rem 0'},h('summary',{style:'cursor:pointer;font-weight:700'},'What do the Integrity badges mean?'),
    h('ul',{class:'mut',style:'line-height:1.6'},
@@ -716,7 +669,7 @@ async function results(id){
    h('p',{class:'mut'},'These are signals to look at, not proof. Phones and glitches can trigger them, so check the Review page before acting.')),
   h('div',{class:'bar'},search,secSel,sortSel,h('label',{class:'tick',style:'padding:0'},markCb,'Needs marking only'),count),
   d.rows.length?h('div',{class:'tw'},h('table',{},h('thead',{},h('tr',{},...['Student','Section','Status','Score','To mark','Integrity','Min',''].map(x=>h('th',{},x)))),body)):h('div',{class:'card empty'},h('h2',{},'No attempts yet'),h('p',{},'Results appear here as students submit.')),
-  d.missing.length?h('div',{class:'card',style:'margin-top:1rem'},h('h2',{},`Not yet taken (${d.missing.length} from the roster)`),h('p',{class:'mut'},d.missing.map(x=>`${x.name} (${x.sid})`).join(' · '))):null,
+  d.missing.length?h('div',{class:'card',style:'margin-top:1rem'},h('h2',{},`Not yet taken (${d.missing.length} on the class list)`),h('p',{class:'mut'},d.missing.map(x=>`${x.name} (${x.sid})`).join(' · '))):null,
   h('div',{class:'card',style:'margin-top:1rem'},h('h2',{},'Warning photos'),h('p',{},h('button',{class:'g',onclick:showShots},'Show / refresh photos')),gal),
   h('div',{class:'card',style:'margin-top:1rem'},h('h2',{},'Item analysis'),h('p',{class:'mut'},'Share of students who earned full credit. Low bars (under 40%) may mean a hard, unclear or mis-keyed question.'),
    ...d.items.map((x,i)=>h('div',{class:'ia'},h('span',{style:'white-space:pre-wrap'},`${i+1}. `,fq(x.q),' ',h('span',{class:'badge b-mut'},TL[x.type]||x.type)),
@@ -781,7 +734,7 @@ async function admin(){
   h('div',{class:'tw'},h('table',{},h('thead',{},h('tr',{},...['Name','Username','Role','Exams','Set a temporary password',''].map(x=>h('th',{},x)))),
    h('tbody',{},...list.map(t=>{const p=h('input',{type:'password',placeholder:'8+ characters',autocomplete:'new-password','aria-label':'Temporary password for '+t.name,style:'max-width:200px'});
     return h('tr',{},h('td',{},t.name),h('td',{},t.user),h('td',{},t.role),h('td',{},t.exams),
-     h('td',{},h('div',{class:'bar',style:'margin:0'},p,h('button',{class:'g sm',onclick:async()=>{try{await api('reset_pw',{id:t.id,password:p.value});p.value='';toast('Password reset for '+t.name)}catch(x){toast(x.message,true)}}},'Reset'))),h('td',{},t.role==='admin'?null:h('button',{class:'d sm',onclick:async()=>{if(await ask(`Delete ${t.name} (${t.user}) and ALL their exams, results, roster and bank? This cannot be undone.`,'Delete')){try{await api('delete_teacher',{id:t.id});toast('Account deleted');admin()}catch(x){toast(x.message,true)}}}},'Delete')))})))))}
+     h('td',{},h('div',{class:'bar',style:'margin:0'},p,h('button',{class:'g sm',onclick:async()=>{try{await api('reset_pw',{id:t.id,password:p.value});p.value='';toast('Password reset for '+t.name)}catch(x){toast(x.message,true)}}},'Reset'))),h('td',{},t.role==='admin'?null:h('button',{class:'d sm',onclick:async()=>{if(await ask(`Delete ${t.name} (${t.user}) and ALL their exams, results and item bank? This cannot be undone.`,'Delete')){try{await api('delete_teacher',{id:t.id});toast('Account deleted');admin()}catch(x){toast(x.message,true)}}}},'Delete')))})))))}
 
 /* ---------- batch review: same identification answers grouped, accept/reject in one click ---------- */
 async function batch(id){
@@ -802,10 +755,10 @@ async function route(){
  if(!TOKEN||!ME)return;
  const [,v='exams',id]=(location.hash||'#/exams').slice(1).split('/');
  document.querySelectorAll('.side a.n').forEach(a=>a.classList.toggle('on',a.dataset.v===(v==='new'||v==='edit'||v==='results'||v==='review'||v==='batch'?'exams':v)));
- try{await({exams,new:()=>newExam(),edit:newExam,roster,record,results,review,batch,builder,account,admin}[v]||exams)(id);window.scrollTo(0,0)}
+ try{await({exams,new:()=>newExam(),edit:newExam,results,review,batch,builder,account,admin}[v]||exams)(id);window.scrollTo(0,0)}
  catch(e){if(TOKEN)M.replaceChildren(h('div',{class:'card'},h('h2',{},'Something went wrong'),h('p',{},e.message),h('a',{class:'btn',href:'#/exams'},'Back to exams')))}
 }
 addEventListener('hashchange',route);
 TOKEN?start():login();
 </script>
-<script>{const out=logout;logout=(...a)=>{/* pressed, not expired: the class lists kept for attendance go too, as at the sign-out of the class records */if(!a[0])try{const me='att-class-'+TOKEN.split('.')[0]+'-';Object.keys(localStorage).filter(k=>k.startsWith(me)).forEach(k=>localStorage.removeItem(k))}catch(_){}out(...a)}}document.querySelector('.side .brand').after(Object.assign(document.createElement('a'),{className:'n',href:'./',textContent:'Class records'}))</script></body></html>
+<script>{const out=logout;logout=(...a)=>{/* pressed, not expired: the class lists kept for attendance go too, as at the sign-out of the class records */if(!a[0])try{const me='att-class-'+TOKEN.split('.')[0]+'-';Object.keys(localStorage).filter(k=>k.startsWith(me)).forEach(k=>localStorage.removeItem(k))}catch(_){}out(...a)}}document.querySelector('.side .brand').after(...[{href:'./',textContent:'Class records'},{href:'./#/review',textContent:'Bubble sheets'}].map(o=>Object.assign(document.createElement('a'),{className:'n',...o})))</script></body></html>
